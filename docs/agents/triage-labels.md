@@ -1,0 +1,5 @@
+- needs-triage = review pending
+- needs-info = waiting for details
+- ready-for-agent = fully specified
+- ready-for-human = human implementation
+- wontfix = no action

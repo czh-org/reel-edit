@@ -1,0 +1,39 @@
+import unittest
+from reel import check, spoken
+
+
+def fixture():
+    shot = dict(start=0, end=60, source="take", sku="A", in_frame=15, out_frame=75,
+                source_frames=90, source_fps=30, head=True, middle=True, tail=True, clear=True, action_ok=True, flags=[])
+    line = dict(start=0, end=60, display="C8 MCT", speech="碳八MCT")
+    return dict(schema=1, project="demo", active_project="demo", target="cut_v02",
+                existing=["cut_v01"], sku="A", reference="approved", frames=60, fps=30,
+                shots=[shot], captions=[line], vo_frames=60, music_frames=60,
+                overlay="dates", expected_overlay="dates", overlay_spoken=False,
+                voice_review=True, mix_review=True)
+
+
+class Gate(unittest.TestCase):
+    def test_clean(self):
+        check(fixture())
+
+    def test_speech(self):
+        for a,b in [("269元/4袋","二百六十九元四袋"),("228元/4桶","二百二十八元四桶"),
+                    ("12%","百分之十二"),("85℃","八十五摄氏度"),("3克/袋","三克每袋"),
+                    ("1克/桶","一克每桶"),("C8 MCT","碳八MCT")]:
+            self.assertEqual(spoken(a), b)
+        for s in ("0.5%","-5℃","1/8","1000","B12","0.5℃","−3℃"):
+            with self.assertRaises(ValueError):
+                spoken(s)
+
+    def test_fail_closed(self):
+        for track,changes in [("",dict(active_project="wrong", target="cut_v01", voice_review=False,
+                                      music_frames=59, overlay_spoken=True, expected_overlay="wrong")),
+                              ("shots",dict(sku="B",head=False,tail=False,action_ok=False,
+                                            flags=["scissors"],start=1,out_frame=999,source_fps=50)),
+                              ("captions",dict(speech="C八MCT",end=59))]:
+            for key,value in changes.items():
+                plan=fixture()
+                (plan[track][0] if track else plan)[key]=value
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    check(plan)
