@@ -2,27 +2,42 @@
 
 [简体中文](README.md) · English
 
-Read-only preflight for DaVinci Resolve. Select an editing style, trace revisions and check a private plan. The editor or agent handles editing, captions and timeline exports in Resolve.
+Reel Edit is a local command-line tool for DaVinci Resolve teams. Editors can check a shot plan before editing and trace the timelines, exports and media used for each revision during a handoff.
 
-Start with the [profile index](docs/index.md). The product voiceover promotion has a production case. The presenter and interview profiles are examples for testing rule isolation.
+A product video might have several opening sequences, each revised multiple times. Reel Edit distinguishes creative variants from revisions, checks that timeline files match their exports and can verify file integrity with SHA-256.
+
+## Features and scope
+
+- **Select an editing profile.** Choose checks by [format and style](docs/index.md). The project includes a product voiceover workflow and example profiles for presenter demonstrations and interviews.
+- **Validate a manifest.** Check timeline names, shot ranges, captions, audio durations and applicable product information.
+- **Trace revisions.** Find records by variant, revision or profile and check parent revisions and file references.
+
+The CLI reads local files only. Editing and rendering take place in Resolve. Editors review shot quality, speech accuracy and the final cut.
 
 ## Quick start
 
-Run from the repository root with Python 3.9+ and the standard library.
+Use Python 3.9 or later. The CLI requires only the standard library. Run these commands from the repository root to list profiles and inspect one set of rules.
 
 ```sh
-python3 -m unittest discover -s tests
 python3 reel.py list
 python3 reel.py route in-feed/product-vo@1
 ```
 
-Set PROJECT to a private project directory. This example assumes an indexed product promotion. Skip history for a new project.
+### Check a private project
+
+Set `PROJECT` to a project directory outside the repository. This example checks a product promotion manifest and verifies the files indexed for ep1. Skip the history query for a new project.
 
 ```sh
-python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json"
+python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 ```
 
-Stop on failure. A pass still requires motion review, live project checks and export review. Migrate a copy of each legacy plan to schema 2 with explicit profile and audio mode. Recheck evidence and target names. Keep production data outside Git. Run `sh checks.sh` with Gitleaks 8.24+ before committing.
+Commands return a nonzero exit code on failure. Resolve any errors before modifying a project. See the [workflow](docs/workflow.md) for manifest fields, migration and archiving.
 
-[Runbook](docs/workflow.md) · [Examples and tests](tests/test_gate.py) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Glossary](GLOSSARY.md)
+## Collaboration and support
+
+- **Editors and reviewers** can find the current cut, review status and handoff notes in `00-剪辑索引.md` at the private project root.
+- **AI assistants** should start with [AGENTS.md](AGENTS.md) and follow the [handoff guide](docs/agents/handoff.md).
+- **Developers** can consult the [contribution guide](CONTRIBUTING.md) and report problems with sanitized examples in [GitHub Issues](https://github.com/czh-org/reel-edit/issues).
+
+[Glossary](GLOSSARY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)

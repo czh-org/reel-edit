@@ -6,15 +6,14 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ### Added
 
-- Introduced the 0.1.0 single-cut preflight and Mandarin reading drafts.
-- Added synthetic regression tests, privacy checks and a bilingual operator guide.
-- Defined review evidence, versioning and beta acceptance criteria.
-- Added versioned edit profiles, private history lookup and optional SHA-256 verification.
-- Added regression cases for mixed styles, broken ancestry and cross-variant artifacts.
+- Check a single edit plan and draft Mandarin readings for supported quantities and units.
+- Select versioned editing profiles and trace private revisions with optional SHA-256 verification.
+- Follow bilingual setup instructions, task-specific handoff guidance and a contributor guide.
+- Check local documentation links, profile guides, private data exposure and invalid revision chains in the test workflow.
 
 ### Changed
 
-- Replaced the single-argument preflight with `check PROFILE PLAN`. Schema 2 requires an explicit profile and audio mode. Preserve historical manifests and migrate copies only.
-- Scoped product, offer, voice and pacing requirements to the selected profile.
+- Run `check PROFILE PLAN` in place of the previous single-argument command. Schema 2 requires a profile and audio mode. Preserve historical manifests and migrate copies only.
+- Apply product, offer, voice and pacing requirements according to the selected profile.
 
 [Unreleased]: https://github.com/czh-org/reel-edit/commits/main/

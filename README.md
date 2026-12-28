@@ -2,27 +2,42 @@
 
 简体中文 · [English](README.en.md)
 
-DaVinci Resolve 剪辑前的只读检查工具。先选风格，再查历史和检查清单。实际剪辑、字幕和工程导出由剪辑师或代理在 Resolve 中完成。
+Reel Edit 是面向 DaVinci Resolve 剪辑团队的本地命令行工具。它帮助剪辑师在制作前检查镜头清单，在交接时追溯每个版本使用的时间线、成片和素材。
 
-从[剪辑类型索引](docs/index.md)开始。产品实拍配音促销有单片案例。真人同期声演示和访谈是用来验证规则隔离的示例。
+例如，同一条产品短片可能有多个开场，每个开场又经过几轮修改。Reel Edit 使用创意编号和修订号区分这些版本，检查工程文件与成片是否配套，并可通过 SHA-256 核实文件是否发生变化。
+
+## 功能与适用范围
+
+- **选择剪辑规则**。按[内容类型与风格](docs/index.md)选择检查项。当前提供产品实拍配音促销流程，以及真人演示、访谈两套示例。
+- **检查制作清单**。校验时间线命名、镜头区间、字幕、音轨长度和适用的商品信息。
+- **回溯历史版本**。按创意、修订号或风格查找项目记录，检查父版本和文件引用。
+
+工具只读取本地文件。实际剪辑和导出在 Resolve 中完成。镜头质量、口播准确性和最终验收仍需人工复核。
 
 ## 快速开始
 
-Python 3.9+，仅用标准库。在仓库根目录运行以下示例。
+使用 Python 3.9 或更高版本，无需安装第三方 Python 包。在仓库根目录运行以下命令，查看可选风格及其检查项。
 
 ```sh
-python3 -m unittest discover -s tests
 python3 reel.py list
 python3 reel.py route in-feed/product-vo@1
 ```
 
-将 PROJECT 设为私有项目目录。以下示例适用于已有索引的产品配音促销项目。新项目可跳过历史查询。
+### 检查私有项目
+
+将 `PROJECT` 设为仓库外的项目目录。以下示例检查一份产品促销清单，并核对已有索引中 ep1 的文件。首次制作可以跳过历史查询。
 
 ```sh
-python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json"
+python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 ```
 
-失败时停止写入。通过后仍须回放选段、核对实际工程和验收成片。旧版清单需按[执行流程](docs/workflow.md)复制迁移到 schema 2。生产数据留在仓库外。提交前执行 `sh checks.sh`，需要 Gitleaks 8.24+。
+命令失败会返回非零退出码。修正问题后再写入工程。清单字段、旧版迁移和归档方法见[制作流程](docs/workflow.md)。
 
-[样例与测试](tests/test_gate.py) · [路线图](ROADMAP.md) · [变更记录](CHANGELOG.md) · [术语](GLOSSARY.md)
+## 协作与支持
+
+- **剪辑师与审片人**　从私有项目根目录的 `00-剪辑索引.md` 查看当前版本、审片状态和交接记录。
+- **AI 助手**　从 [AGENTS.md](AGENTS.md) 选择任务，按[项目交接说明](docs/agents/handoff.md)恢复上下文。
+- **开发者**　参阅[贡献指南](CONTRIBUTING.md)。提交问题时请使用[GitHub Issues](https://github.com/czh-org/reel-edit/issues)，并提供脱敏示例。
+
+[术语表](GLOSSARY.md) · [路线图](ROADMAP.md) · [变更记录](CHANGELOG.md)
