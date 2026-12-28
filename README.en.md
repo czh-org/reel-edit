@@ -2,7 +2,9 @@
 
 [简体中文](README.md) · English
 
-Local preflight for vertical DaVinci Resolve edits. Version 0.1.0 checks a manifest and drafts Mandarin readings. An operator or agent uses Resolve MCP to make the edit. This CLI is read-only.
+Read-only preflight for DaVinci Resolve. Select an editing style, trace revisions and check a private plan. The editor or agent handles editing, captions and timeline exports in Resolve.
+
+Start with the [profile index](docs/index.md). The product voiceover promotion has a production case. The presenter and interview profiles are examples for testing rule isolation.
 
 ## Quick start
 
@@ -10,18 +12,17 @@ Run from the repository root with Python 3.9+ and the standard library.
 
 ```sh
 python3 -m unittest discover -s tests
-python3 reel.py /path/to/plan.json
+python3 reel.py list
+python3 reel.py route in-feed/product-vo@1
 ```
 
-See [fixture()](tests/test_gate.py) for the minimum schema. Intervals use inclusive starts and exclusive ends. Use 30 fps timeline frames and native source frames. Stop on nonzero exit. A pass verifies declared constraints only. Inspect actual media and the rendered cut.
+Set PROJECT to a private project directory. This example assumes an indexed product promotion. Skip history for a new project.
 
-## Workflow
+```sh
+python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
+python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json"
+```
 
-1. Read the live project, timelines and SKU reference. Build a private manifest.
-2. Separate captions, speech and display-only terms. Verify quantities, units and qualifiers.
-3. Review action and framing, run preflight, then create a new cut using existing media.
-4. Read tracks back, sample frames, listen and verify the export. Keep the manifest and DRT.
+Stop on failure. A pass still requires motion review, live project checks and export review. Migrate a copy of each legacy plan to schema 2 with explicit profile and audio mode. Recheck evidence and target names. Keep production data outside Git. Run `sh checks.sh` with Gitleaks 8.24+ before committing.
 
-[Runbook](docs/workflow.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Glossary](GLOSSARY.md)
-
-Keep production files outside Git. Run `sh checks.sh` with Gitleaks 8.24+ before committing. Publish only generic code, sanitized documents and synthetic tests.
+[Runbook](docs/workflow.md) · [Examples and tests](tests/test_gate.py) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Glossary](GLOSSARY.md)
