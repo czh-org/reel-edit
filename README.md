@@ -14,7 +14,15 @@ Reel Edit 是面向 DaVinci Resolve 剪辑团队的本地命令行工具。它�
 
 工具只读取本地文件。实际剪辑和导出在 Resolve 中完成。镜头质量、口播准确性和最终验收仍需人工复核。
 
+## 权利与授权
+
+**保留所有权利。** 本仓库公开供查阅，未额外授予使用或商业化许可。详见[权利声明](NOTICE.md)。
+
+维护者 [Eric (@whereseric)](https://github.com/whereseric) · [授权与商业合作咨询](https://github.com/czh-org/reel-edit/issues/new?title=Licensing%20inquiry)（公开渠道，请勿提交敏感信息）
+
 ## 快速开始
+
+以下操作供有权使用本工具的人员参考。
 
 使用 Python 3.9 或更高版本，无需安装第三方 Python 包。在仓库根目录运行以下命令，查看可选风格及其检查项。
 

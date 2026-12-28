@@ -2,6 +2,8 @@
 
 Use [GitHub Issues](https://github.com/czh-org/reel-edit/issues) for bug reports and proposals. Describe the expected outcome, the smallest reproducible example, the observed result and the relevant software versions. Use synthetic data. Keep client details, credentials, production media, local paths and private project records out of public reports.
 
+Read the [rights notice](NOTICE.md) before preparing changes. Discuss proposed code contributions and permission to modify or redistribute the project with the maintainer first.
+
 ## Local checks
 
 Use Python 3.9 or later and Gitleaks 8.24 or later. Run these commands from the repository root.

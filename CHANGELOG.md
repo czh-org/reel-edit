@@ -6,6 +6,7 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ### Added
 
+- Documented reserved rights, maintainer attribution and the public licensing inquiry channel.
 - Check a single edit plan and draft Mandarin readings for supported quantities and units.
 - Select versioned editing profiles and trace private revisions with optional SHA-256 verification.
 - Follow bilingual setup instructions, task-specific handoff guidance and a contributor guide.

@@ -14,7 +14,15 @@ A product video might have several opening sequences, each revised multiple time
 
 The CLI reads local files only. Editing and rendering take place in Resolve. Editors review shot quality, speech accuracy and the final cut.
 
+## Rights and licensing
+
+**All rights reserved.** This repository is public for inspection. No additional license for use or commercialization is granted. See the [rights notice](NOTICE.md).
+
+Maintained by [Eric (@whereseric)](https://github.com/whereseric) · [Licensing and partnership inquiries](https://github.com/czh-org/reel-edit/issues/new?title=Licensing%20inquiry) (public channel, omit sensitive information)
+
 ## Quick start
+
+The following instructions are for authorized users.
 
 Use Python 3.9 or later. The CLI requires only the standard library. Run these commands from the repository root to list profiles and inspect one set of rules.
 
