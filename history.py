@@ -1,9 +1,8 @@
 """Read-only lookup of project-local cut records. Hash media only on request."""
-import hashlib
 import re
-from pathlib import Path
 
 from styles import resolve_style
+from media import local_file, sha256
 
 
 def cut_key(name):
@@ -14,21 +13,11 @@ def cut_key(name):
 
 
 def verify_file(root, link, verify):
-    name = link["path"]
-    if not isinstance(name, str) or Path(name).is_absolute() or ".." in Path(name).parts:
-        raise ValueError("use project-relative paths")
-    path = (root / name).resolve()
-    if not path.is_relative_to(root) or not path.is_file() or path.stat().st_size == 0:
-        raise ValueError("missing or external artifact")
+    path = local_file(root, link["path"])
     if not re.fullmatch("[0-9a-f]{64}", link["sha256"]):
         raise ValueError("invalid SHA-256")
-    if verify:
-        digest = hashlib.sha256()
-        with path.open("rb") as f:
-            for block in iter(lambda: f.read(1024 * 1024), b""):
-                digest.update(block)
-        if digest.hexdigest() != link["sha256"]:
-            raise ValueError("artifact changed")
+    if verify and sha256(path) != link["sha256"]:
+        raise ValueError("artifact changed")
     return path
 
 

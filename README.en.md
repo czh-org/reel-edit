@@ -35,8 +35,11 @@ python3 reel.py route in-feed/product-vo@1
 
 Set `PROJECT` to a project directory outside the repository. This example checks a product promotion manifest and verifies the files indexed for ep1. Skip the history query for a new project.
 
+Product plans require separate [review records](docs/reviews.md) and a trusted footage directory. Set `MEDIA_ROOT` to that directory and prepare `reviews.json`. Hashing selected footage reads the original files and may trigger cloud downloads.
+
 ```sh
-python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json"
+python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json" \
+  --reviews "$PROJECT/reviews.json" --media-root "$MEDIA_ROOT"
 python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 ```
 

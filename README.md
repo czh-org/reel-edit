@@ -35,8 +35,11 @@ python3 reel.py route in-feed/product-vo@1
 
 将 `PROJECT` 设为仓库外的项目目录。以下示例检查一份产品促销清单，并核对已有索引中 ep1 的文件。首次制作可以跳过历史查询。
 
+产品清单还需提供独立的审片记录和原片目录。将 `MEDIA_ROOT` 设为原片所在的可信目录，按[审片记录格式](docs/reviews.md)准备 `reviews.json`。检查会读取所选原片并计算指纹，云盘文件可能触发下载。
+
 ```sh
-python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json"
+python3 reel.py check in-feed/product-vo@1 "$PROJECT/plan.json" \
+  --reviews "$PROJECT/reviews.json" --media-root "$MEDIA_ROOT"
 python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 ```
 

@@ -1,5 +1,5 @@
 import unittest
-from reel import check, spoken
+from reel import check, check_manifest, spoken
 
 
 def fixture():
@@ -14,11 +14,11 @@ def fixture():
 
 
 class Gate(unittest.TestCase):
-    def test_clean(self):
-        check(fixture(), "in-feed/product-vo@1")
+    def test_clean_manifest(self):
+        check_manifest(fixture(), "in-feed/product-vo@1")
 
     def test_speech(self):
-        for a,b in [("269元/4袋","二百六十九元四袋"),("228元/4桶","二百二十八元四桶"),
+        for a,b in [("136元/3袋","一百三十六元三袋"),("215元/2桶","二百一十五元二桶"),
                     ("12%","百分之十二"),("85℃","八十五摄氏度"),("3克/袋","三克每袋"),
                     ("1克/桶","一克每桶"),("C8 MCT","碳八MCT")]:
             self.assertEqual(spoken(a), b)
@@ -36,7 +36,7 @@ class Gate(unittest.TestCase):
                 plan=fixture()
                 (plan[track][0] if track else plan)[key]=value
                 with self.subTest(key=key), self.assertRaises(ValueError):
-                    check(plan, "in-feed/product-vo@1")
+                    check_manifest(plan, "in-feed/product-vo@1")
 
 
 class StyleGate(unittest.TestCase):
@@ -53,10 +53,15 @@ class StyleGate(unittest.TestCase):
                 del plan['shots'][0]['sku']
             else:
                 plan.update(sku='A', reference='demo')
-            check(plan, key)
+            check_manifest(plan, key)
+            if key.startswith("editorial"):
+                self.assertEqual(check(plan, key), "manifest only")
+            else:
+                with self.assertRaisesRegex(ValueError, "requires"):
+                    check(plan, key)
             with self.assertRaises(ValueError):
                 check(plan, PRODUCT)
             for field, value in [('overlay','dates'), ('vo_frames',250), ('profile',PRODUCT),
                                  ('audio','voiceover'), ('sync_review',False)]:
                 with self.subTest(field=field), self.assertRaises(ValueError):
-                    check(dict(plan, **{field:value}), key)
+                    check_manifest(dict(plan, **{field:value}), key)

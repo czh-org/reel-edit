@@ -14,6 +14,7 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ### Changed
 
+- Product checks now require `--reviews` and `--media-root`. Use source paths relative to that root. Missing approvals, changed footage and overlaps with rejected source ranges block the check.
 - Run `check PROFILE PLAN` in place of the previous single-argument command. Schema 2 requires a profile and audio mode. Preserve historical manifests and migrate copies only.
 - Apply product, offer, voice and pacing requirements according to the selected profile.
 

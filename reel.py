@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from history import cut_key, lookup
+from media import local_file, sha256
 from styles import STYLES, resolve_style
 
 DIGITS = "零一二三四五六七八九"
@@ -96,7 +97,20 @@ def check_shot(item, plan, style):
             and item["flags"] == [], "unreviewed or rejected shot")
 
 
-def check(plan, profile):
+def check(plan, profile, *, reviews=None, media_root=None):
+    style = resolve_style(profile)
+    check_manifest(plan, profile)
+    if style.product:
+        require(reviews is not None and media_root is not None,
+                "product check requires --reviews and --media-root")
+        check_ranges(plan, reviews, Path(media_root).resolve(strict=True))
+        return "manifest and reviewed ranges"
+    require(reviews is None and media_root is None, "unexpected product review options")
+    return "manifest only"
+
+
+def check_manifest(plan, profile):
+    """Validate declared fields only. Use check() for a production preflight."""
     style = resolve_style(profile)
     require(plan.get("profile") == profile, "brief and manifest profile mismatch")
     require(type(plan.get("schema")) is int and plan["schema"] == 2, "expected manifest schema 2")
@@ -142,6 +156,42 @@ def check(plan, profile):
         require(plan["sync_review"] is True and plan["meaning_review"] is True, "sync and meaning review")
 
 
+def check_ranges(plan, reviews, root):
+    fields(reviews, ["schema", "project", "sku", "ranges"])
+    require(type(reviews["schema"]) is int and reviews["schema"] == 1, "expected review schema 1")
+    require(reviews["project"] == plan["project"] and reviews["sku"] == plan["sku"],
+            "review project or SKU mismatch")
+    require(type(reviews["ranges"]) is list and reviews["ranges"], "missing reviewed ranges")
+    by_digest = {}
+    for row in reviews["ranges"]:
+        fields(row, "sha256 source_frames source_fps in_frame out_frame decision reviewer reason".split())
+        require(re.fullmatch("[0-9a-f]{64}", row["sha256"]), "invalid review fingerprint")
+        require(row["decision"] in ("approved", "rejected")
+                and text(row["reviewer"]) and text(row["reason"]), "missing review decision or evidence")
+        require(all(type(row[k]) is int for k in ("in_frame", "out_frame", "source_frames"))
+                and 0 <= row["in_frame"] < row["out_frame"] <= row["source_frames"]
+                and type(row["source_fps"]) in (int, float) and 0 < row["source_fps"] <= 240,
+                "invalid review range")
+        by_digest.setdefault(row["sha256"], []).append(row)
+
+    digests = {}
+    for number, shot in enumerate(plan["shots"], 1):
+        path = local_file(root, shot["source"])
+        if path not in digests:
+            digests[path] = sha256(path)
+        start, end = shot["in_frame"], shot["out_frame"]
+        approved = False
+        for row in by_digest.get(digests[path], []):
+            require(all(row[k] == shot[k] for k in ("source_frames", "source_fps")),
+                    f"shot {number} source metadata mismatch")
+            a, b = row["in_frame"], row["out_frame"]
+            if row["decision"] == "rejected" and a < end and start < b:
+                raise ValueError(f"shot {number} overlaps rejected range [{a}, {b})")
+            if row["decision"] == "approved" and a <= start and end <= b:
+                approved = True
+        require(approved, f"shot {number} lacks a covering approval")
+
+
 def load_record(path):
     def unique(pairs):
         obj = dict(pairs)
@@ -163,6 +213,8 @@ if __name__ == "__main__":
     gate = commands.add_parser("check")
     gate.add_argument("profile", help="from the active brief")
     gate.add_argument("plan", type=Path)
+    gate.add_argument("--reviews", type=Path, help="private source-frame reviews")
+    gate.add_argument("--media-root", type=Path, help="trusted root for reviewed footage")
     history = commands.add_parser("history")
     history.add_argument("index", type=Path)
     history.add_argument("--profile")
@@ -176,8 +228,10 @@ if __name__ == "__main__":
         elif args.command == "route":
             data = asdict(resolve_style(args.profile))
         elif args.command == "check":
-            check(load_record(args.plan), args.profile)
-            data = {"profile": args.profile, "result": "PASS", "scope": "manifest only"}
+            plan = load_record(args.plan)
+            reviews = load_record(args.reviews) if args.reviews else None
+            scope = check(plan, args.profile, reviews=reviews, media_root=args.media_root)
+            data = {"profile": args.profile, "result": "PASS", "scope": scope}
         elif args.command == "history":
             data = lookup(load_record(args.index),
                           args.index.resolve().parent, variant=args.variant, revision=args.revision,

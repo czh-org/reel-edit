@@ -29,9 +29,16 @@ class Routes(unittest.TestCase):
             profile = 'in-feed/product-vo@1'
             raw = json.dumps(fixture())
             path.write_text(raw)
-            result = cli('check', profile, path)
+            from hashlib import sha256
+            (path.parent / 'take').write_bytes(b'test')
+            reviews = path.parent / 'reviews.json'
+            reviews.write_text(json.dumps(dict(schema=1, project='demo', sku='A', ranges=[
+                dict(sha256=sha256(b'test').hexdigest(), source_frames=90, source_fps=30,
+                     in_frame=0, out_frame=90, decision='approved', reviewer='editor', reason='clear')])))
+            args = ('check', profile, path, '--reviews', reviews, '--media-root', path.parent)
+            result = cli(*args)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(json.loads(result.stdout)['scope'], 'manifest only')
+            self.assertEqual(json.loads(result.stdout)['scope'], 'manifest and reviewed ranges')
             for unsafe in ['{"profile":"editorial/interview@1",' + raw[1:],
                            raw.replace('"schema": 2', '"schema": 1'),
                            raw.replace('"start": 0', '"zoom": NaN, "start": 0', 1),
@@ -39,4 +46,4 @@ class Routes(unittest.TestCase):
                            raw.replace('cut_v02', 'CUT_v01'),
                            raw.replace('cut_v02', 'cut_v00')]:
                 path.write_text(unsafe)
-                self.assertNotEqual(cli('check', profile, path).returncode, 0)
+                self.assertNotEqual(cli(*args).returncode, 0)

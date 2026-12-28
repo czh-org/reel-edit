@@ -4,7 +4,7 @@ Use MAJOR.MINOR.PATCH. During 0.x, advance minor for a capability or breaking sc
 
 ## Current focus
 
-The single-cut gate, profile selection and history lookup are available locally. The next production risk is reusing a rejected shot when an operator leaves its flags empty. Use the source identity and actual frame range to check overlaps with reviewed exclusions. Test the rejected interval, partial overlaps, an adjacent clean interval and a different SKU. Keep human motion review.
+Product checks now compare source fingerprints and frame ranges with a separate review record. Before releasing 0.2.0, verify the exact source boundaries in Resolve, review motion and legibility, and demonstrate a complete cut using independently reviewed footage. Record rejected examples alongside approved intervals.
 
 Before scaling, repeat the same brief with different agents. Compare profile choice, missing-evidence stops and actual exports. Use Resolve for editing, track readback and timeline exports. Keep planning and verification local. Add styles only against real briefs.
 
