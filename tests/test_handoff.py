@@ -57,3 +57,22 @@ class Handoff(unittest.TestCase):
                               ("example/Preferences.md", True)):
             result = subprocess.run(["git", "check-ignore", "--no-index", "-q", path], cwd=ROOT)
             self.assertEqual(result.returncode, 0 if ignored else 1, path)
+
+    def test_development_entry_point_and_release_notes(self):
+        from datetime import date
+        for name in ("AGENTS.md", "CONTRIBUTING.md", "ROADMAP.md"):
+            self.assertIn("(docs/agents/development.md)", (ROOT / name).read_text())
+        version = (ROOT / "VERSION").read_text().strip()
+        notes = (ROOT / "CHANGELOG.md").read_text()
+        headings = re.findall(r"^## (.+)$", notes, re.MULTILINE)
+        self.assertEqual(headings[0], "[Unreleased]")
+        versions = []
+        for heading in headings[1:]:
+            match = re.fullmatch(r"\[(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d)", heading)
+            self.assertIsNotNone(match, heading)
+            date.fromisoformat(match[2])
+            versions.append(match[1])
+            self.assertIn(f"[{match[1]}]: https://github.com/czh-org/reel-edit/", notes)
+        self.assertEqual(versions[0], version)
+        self.assertEqual(versions, sorted(set(versions), key=lambda v: tuple(map(int, v.split("."))), reverse=True))
+        self.assertIn(f"[Unreleased]: https://github.com/czh-org/reel-edit/compare/v{version}...HEAD", notes)

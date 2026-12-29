@@ -4,6 +4,8 @@ Use [GitHub Issues](https://github.com/czh-org/reel-edit/issues) for bug reports
 
 Read the [rights notice](NOTICE.md) before preparing changes. Discuss proposed code contributions and permission to modify or redistribute the project with the maintainer first.
 
+Follow the [development and release procedure](docs/agents/development.md) for documentation review, staging, identity checks, publication and cross-device handoff.
+
 ## Local checks
 
 Use Python 3.9 or later and Gitleaks 8.24 or later. Run these commands from the repository root.
