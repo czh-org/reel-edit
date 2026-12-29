@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reel Select"
+  short_description: "Review footage and select source frame ranges"
+  default_prompt: "Use $reel-select to choose shots for this brief and record the rejected ranges."

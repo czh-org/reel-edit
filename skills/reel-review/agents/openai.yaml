@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reel Review"
+  short_description: "Audit an existing edit without changing Resolve"
+  default_prompt: "Use $reel-review to compare my cut against its brief and approved source ranges."

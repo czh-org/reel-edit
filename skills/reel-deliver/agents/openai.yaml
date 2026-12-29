@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reel Deliver"
+  short_description: "Export and verify a specified Resolve cut"
+  default_prompt: "Use $reel-deliver to export this timeline, verify the files and archive the revision."

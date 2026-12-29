@@ -4,8 +4,21 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+First tagged snapshot after the untagged 0.1.0 development baseline. The Resolve assembly path has offline tests. Live writes and multi-cut production remain experimental.
+
+### Fixed
+
+- Keep layout and caption preferences scoped to the relevant brief and revision during selection, editing, review and export. Exclude private preference files from public commits.
+
 ### Added
 
+- Require topic branches and pull requests for main. Add a local branch guard to `sh checks.sh --commit` and tag the verified merge.
+- Document cross-device handoffs, routine documentation review and release checks. Verify that VERSION matches the latest dated changelog entry.
+- Four Agent Skills for script-driven Resolve editing, footage selection, read-only review and local delivery.
+- Generate a guarded Resolve MCP assembly script for one revision with separate audio stems or sync sound. Exercise assembly and failure recovery offline.
+- Inspect the current or a named timeline without changing the active timeline. Report track states, timing and optional source details.
 - Documented reserved rights, maintainer attribution and the public licensing inquiry channel.
 - Check a single edit plan and draft Mandarin readings for supported quantities and units.
 - Select versioned editing profiles and trace private revisions with optional SHA-256 verification.
@@ -18,4 +31,5 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 - Run `check PROFILE PLAN` in place of the previous single-argument command. Schema 2 requires a profile and audio mode. Preserve historical manifests and migrate copies only.
 - Apply product, offer, voice and pacing requirements according to the selected profile.
 
-[Unreleased]: https://github.com/czh-org/reel-edit/commits/main/
+[Unreleased]: https://github.com/czh-org/reel-edit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/czh-org/reel-edit/tree/v0.1.1

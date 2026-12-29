@@ -12,3 +12,6 @@
 - Variant identifies a distinct creative idea within one project, such as ep1.
 - Revision identifies one edit of that variant, such as v02. A parent points to its earlier cut.
 - History indexes private artifacts and declared review status. Its schema evolves independently of manifest and software versions.
+- Preference records an editorial choice for a specific brief and trigger. It grants no permissions.
+- Skill identifies a task an agent can start independently, such as selecting footage or delivering a cut.
+- Assembly places picture and audio on a new timeline. Titles, mix and final review remain separate steps.

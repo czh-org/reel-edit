@@ -13,6 +13,8 @@ python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --revision v01 
 
 ## 2. 准备清单
 
+选定风格后核对[需求偏好](editing-preferences.md)。将命中项单列在交接记录，回看完整镜头及相邻字幕。
+
 [产品配音样例与同期声测试](../tests/test_gate.py)展示字段。用实际数据编制私有 JSON，禁止复制测试里的通过标记。逐段看首中尾并连续回放，排除虚焦、空拍、关键动作被挡、裁切不清。产品片须看包装和背景，核对对应 SKU 参考。原声片需复听剪前剪后原意和同步。第二人复核证据后才考虑无人值守。
 
 - 通用字段为 schema（2）、profile、project、active_project、target、existing、frames、fps、shots、captions、audio、mix_review。target 用创意编号起头，例如 EP1_demo_v02。existing 来自现场。
@@ -31,7 +33,7 @@ python3 reel.py check "$PROFILE" "$PROJECT/plan.json" \
   --reviews "$PROJECT/reviews.json" --media-root "$MEDIA_ROOT"
 ```
 
-非零退出、证据冲突或工具不可用时暂停写入。PASS 仅覆盖输出 scope 所列检查。立即重读项目并查重，优先用 Resolve 原生能力新建时间线。分轨管理画面、字幕、强调、原声或配音和音乐。复用原片、未变的音轨和模型。禁止覆盖旧版或自动发布。
+非零退出、证据冲突或工具不可用时暂停写入。PASS 仅覆盖输出 scope 所列检查。立即重读项目并查重，按 [Resolve 执行步骤](../skills/reel-edit/references/resolve.md)在已授权项目内新建时间线。分轨管理画面、字幕、强调、原声或配音和音乐。复用原片、未变的音轨和模型。禁止覆盖旧版或自动发布。
 
 回读轨道与计划逐帧区间比对。核对字幕和标注的末帧，试听尾句与音乐收尾，测量响度和峰值，完整解码并看片。记录工具和模型版本、复核意见、清单、DRT 和输出。失败只隔离该版，另开修订恢复。清理前核实依赖并取得授权，只清理可重建的自有缓存。DRT 依赖源媒体。
 
