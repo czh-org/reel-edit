@@ -6,6 +6,10 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ### Added
 
+- Four Agent Skills for script-driven Resolve editing, footage selection, read-only review and local delivery.
+- Generate a guarded Resolve MCP assembly script for one revision with separate audio stems or sync sound. Exercise assembly and failure recovery offline.
+- Inspect the current or a named timeline without changing the active timeline. Report track states, timing and optional source details.
+
 - Documented reserved rights, maintainer attribution and the public licensing inquiry channel.
 - Check a single edit plan and draft Mandarin readings for supported quantities and units.
 - Select versioned editing profiles and trace private revisions with optional SHA-256 verification.

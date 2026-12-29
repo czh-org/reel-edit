@@ -13,7 +13,8 @@ for name in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"
     p = Path(name)
     if not p.exists() and not p.is_symlink():
         raise SystemExit("Missing tracked file")
-    if p.is_symlink() or p.stat().st_size > 262144 or (p.suffix not in {".md",".py",".yml",".sh"} and name not in {"VERSION",".gitignore"}):
+    skill_ui = re.fullmatch(r"skills/reel-[a-z-]+/agents/openai[.]yaml", name)
+    if p.is_symlink() or p.stat().st_size > 262144 or (p.suffix not in {".md",".py",".yml",".sh"} and name not in {"VERSION",".gitignore"} and not skill_ui):
         raise SystemExit("Unapproved public file")
     if re.search(r"/Us[e]rs/|CloudStor[a]ge/|@gmail[.]com",p.read_text()):
         raise SystemExit("Private location or contact")

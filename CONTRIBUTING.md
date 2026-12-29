@@ -20,8 +20,10 @@ Include an example that should pass and one that should fail for each changed ru
 
 - Write commit messages in English. For new commits, follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). For example, `docs: clarify how to resume an edit`. Flag incompatible interface changes and include migration instructions.
 - Document user-visible changes in English under [Unreleased](CHANGELOG.md). Follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Group related changes by their effect on users.
-- Apply [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) to the tool. The public interface includes CLI commands, exit behavior and supported data formats. Follow the [release criteria](ROADMAP.md) for pre-1.0 changes. Release notes are in English.
+- Apply [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) to the tool. The public interface includes skill names, task boundaries, CLI commands, exit behavior and supported data formats. Follow the [release criteria](ROADMAP.md) for pre-1.0 changes. Release notes are in English.
 - Keep production revisions, profile revisions and file schema numbers independent. Changing an edit from v01 to v02 does not require a software release.
+
+For skill changes, run the [routing and recovery checks](docs/skills.md), update both README files and document capability limits. Keep host-specific display metadata optional.
 
 ## Documentation
 

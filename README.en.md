@@ -2,17 +2,22 @@
 
 [简体中文](README.md) · English
 
-Reel Edit is a local command-line tool for DaVinci Resolve teams. Editors can check a shot plan before editing and trace the timelines, exports and media used for each revision during a handoff.
+Reel Edit is an agent-assisted editing workflow for DaVinci Resolve. Give an agent a script, footage location and delivery requirements. The agent selects shots, plans sound and captions, builds an editable timeline through Resolve MCP, reviews the cut and exports on request.
 
-A product video might have several opening sequences, each revised multiple times. Reel Edit distinguishes creative variants from revisions, checks that timeline files match their exports and can verify file integrity with SHA-256.
+> Cut a vertical product promotion using this script and footage folder. Keep the previous cut intact. Show the offer dates on screen only. Deliver an editable timeline and a review file.
 
-## Features and scope
+## Start with a task
 
-- **Select an editing profile.** Choose checks by [format and style](docs/index.md). The project includes a product voiceover workflow and example profiles for presenter demonstrations and interviews.
-- **Validate a manifest.** Check timeline names, shot ranges, captions, audio durations and applicable product information.
-- **Trace revisions.** Find records by variant, revision or profile and check parent revisions and file references.
+[Set up the shared skills and Resolve connection](docs/skills.md), then describe the task or select an entry point. The full edit includes the relevant steps below.
 
-The CLI reads local files only. Editing and rendering take place in Resolve. Editors review shot quality, speech accuracy and the final cut.
+| Task | Skill | Output |
+| --- | --- | --- |
+| Create or revise a cut | [reel-edit](skills/reel-edit/SKILL.md) | New timeline revision and review notes |
+| Select footage | [reel-select](skills/reel-select/SKILL.md) | Source intervals and rejection reasons |
+| Inspect or compare cuts | [reel-review](skills/reel-review/SKILL.md) | Read-only track evidence, findings and gaps |
+| Export a revision | [reel-deliver](skills/reel-deliver/SKILL.md) | Requested files, verification and handoff |
+
+The main [editing profile](docs/index.md) covers product promotions with voiceover. Presenter demos and interviews are examples. The new assembly script has offline tests. Live writes and batch production still need validation. Each host needs its own Resolve MCP connection. Editors retain final sign-off.
 
 ## Rights and licensing
 
@@ -20,7 +25,7 @@ The CLI reads local files only. Editing and rendering take place in Resolve. Edi
 
 Maintained by [Eric (@whereseric)](https://github.com/whereseric) · [Licensing and partnership inquiries](https://github.com/czh-org/reel-edit/issues/new?title=Licensing%20inquiry) (public channel, omit sensitive information)
 
-## Quick start
+## Local checks and history
 
 The following instructions are for authorized users.
 

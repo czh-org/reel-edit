@@ -15,7 +15,7 @@ class Handoff(unittest.TestCase):
             "README.en.md": {"AGENTS.md", "docs/index.md", "docs/workflow.md"},
             "AGENTS.md": {"docs/index.md", "docs/workflow.md", "docs/agents/handoff.md"},
         }
-        for path in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
+        for path in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "skills").rglob("*.md")]:
             name = path.relative_to(ROOT).as_posix()
             with self.subTest(page=name):
                 links = set(re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")))
@@ -33,3 +33,16 @@ class Handoff(unittest.TestCase):
         entries = re.findall(r"\[([^\]]+@\d+)\]\(([^)]+)\)", index.read_text(encoding="utf-8"))
         self.assertCountEqual([(key, (index.parent / guide).resolve()) for key, guide in entries],
                               [(s.profile, ROOT / s.guide) for s in STYLES])
+
+    def test_shared_skill_entry_points(self):
+        skills = ROOT / "skills"
+        for directory in skills.glob("*/SKILL.md"):
+            name = directory.parent.name
+            body = directory.read_text(encoding="utf-8")
+            self.assertRegex(body, rf'^---\nname: {re.escape(name)}\ndescription: .+\n---\n')
+            self.assertNotIn("[TODO", body)
+            for entry in ("README.md", "README.en.md", "AGENTS.md"):
+                self.assertIn(f"(skills/{name}/SKILL.md)", (ROOT / entry).read_text())
+            self.assertIn("$" + name, (directory.parent / "agents/openai.yaml").read_text())
+        for name in ("reel-edit", "reel-select", "reel-review", "reel-deliver"):
+            self.assertTrue((skills / name / "SKILL.md").is_file())

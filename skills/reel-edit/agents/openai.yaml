@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reel Edit"
+  short_description: "Turn a script into an editable Resolve timeline"
+  default_prompt: "Use $reel-edit to cut my script into an editable DaVinci Resolve timeline."
