@@ -46,3 +46,14 @@ class Handoff(unittest.TestCase):
             self.assertIn("$" + name, (directory.parent / "agents/openai.yaml").read_text())
         for name in ("reel-edit", "reel-select", "reel-review", "reel-deliver"):
             self.assertTrue((skills / name / "SKILL.md").is_file())
+
+    def test_preference_routing_and_privacy(self):
+        import subprocess
+        for skill in (ROOT / "skills").glob("*/SKILL.md"):
+            body = skill.read_text(encoding="utf-8")
+            self.assertIn("PREFERENCES.md", body)
+            self.assertIn("(../../docs/editing-preferences.md)", body)
+        for path, ignored in (("docs/editing-preferences.md", False), ("PREFERENCES.md", True),
+                              ("example/Preferences.md", True)):
+            result = subprocess.run(["git", "check-ignore", "--no-index", "-q", path], cwd=ROOT)
+            self.assertEqual(result.returncode, 0 if ignored else 1, path)

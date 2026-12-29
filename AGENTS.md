@@ -12,6 +12,8 @@ Read [terms](GLOSSARY.md) and the [local data boundary](docs/adr/0001-local-boun
 | 中断 / 交接 / resume | [Handoff](docs/agents/handoff.md). Recheck the last completed step before resuming the requested work. | Leave the next action and unresolved items in the private project. |
 | 改工具 / 新风格 / release | Read the [contribution guide](CONTRIBUTING.md). Inspect git status, [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and relevant tests. For style changes follow [extension rules](docs/index.md). | Run `sh checks.sh`. Keep production data outside Git. |
 
+For editing decisions consult [scoped preferences](docs/editing-preferences.md) in the private project. For machine changes follow [workspace boundaries](docs/adr/0002-project-context.md).
+
 Preserve hooks and verify the contributor account before remote writes. Require explicit authorization for each push, PR and merge. Keep previous cuts and original media intact.
 
 ## Agent skills

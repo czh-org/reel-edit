@@ -52,6 +52,8 @@ Commands return a nonzero exit code on failure. Resolve any errors before modify
 
 ## Collaboration and support
 
+Use an independent Git checkout per device and resume from a [private project index](docs/adr/0002-project-context.md). Scope [editing preferences](docs/editing-preferences.md) to the requester, profile and creative variant.
+
 - **Editors and reviewers** can find the current cut, review status and handoff notes in `00-剪辑索引.md` at the private project root.
 - **AI assistants** should start with [AGENTS.md](AGENTS.md) and follow the [handoff guide](docs/agents/handoff.md).
 - **Developers** can consult the [contribution guide](CONTRIBUTING.md) and report problems with sanitized examples in [GitHub Issues](https://github.com/czh-org/reel-edit/issues).

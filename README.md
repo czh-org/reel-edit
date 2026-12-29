@@ -52,6 +52,8 @@ python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 
 ## 协作与支持
 
+每台设备使用独立的 Git 工作副本。通过[项目索引与交接记录](docs/adr/0002-project-context.md)恢复进度。项目内的[剪辑偏好](docs/editing-preferences.md)可按需求人、风格和创意分别管理。
+
 - **剪辑师与审片人**　从私有项目根目录的 `00-剪辑索引.md` 查看当前版本、审片状态和交接记录。
 - **AI 助手**　从 [AGENTS.md](AGENTS.md) 选择任务，按[项目交接说明](docs/agents/handoff.md)恢复上下文。
 - **开发者**　参阅[贡献指南](CONTRIBUTING.md)。提交问题时请使用[GitHub Issues](https://github.com/czh-org/reel-edit/issues)，并提供脱敏示例。

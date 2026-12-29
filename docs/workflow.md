@@ -13,6 +13,8 @@ python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --revision v01 
 
 ## 2. 准备清单
 
+选定风格后核对[需求偏好](editing-preferences.md)。将命中项单列在交接记录，回看完整镜头及相邻字幕。
+
 [产品配音样例与同期声测试](../tests/test_gate.py)展示字段。用实际数据编制私有 JSON，禁止复制测试里的通过标记。逐段看首中尾并连续回放，排除虚焦、空拍、关键动作被挡、裁切不清。产品片须看包装和背景，核对对应 SKU 参考。原声片需复听剪前剪后原意和同步。第二人复核证据后才考虑无人值守。
 
 - 通用字段为 schema（2）、profile、project、active_project、target、existing、frames、fps、shots、captions、audio、mix_review。target 用创意编号起头，例如 EP1_demo_v02。existing 来自现场。
