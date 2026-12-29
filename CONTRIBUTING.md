@@ -6,6 +6,10 @@ Read the [rights notice](NOTICE.md) before preparing changes. Discuss proposed c
 
 Follow the [development and release procedure](docs/agents/development.md) for documentation review, staging, identity checks, publication and cross-device handoff.
 
+## Branches and reviews
+
+Use a separate branch for every change, including documentation and releases. External contributors should work in a fork and submit a pull request against main. The maintainer reviews and merges through GitHub. The branch must be current, the required `verify` check must pass and review conversations must be resolved. Direct pushes, force pushes and deletion of main are blocked.
+
 ## Local checks
 
 Use Python 3.9 or later and Gitleaks 8.24 or later. Run these commands from the repository root.
@@ -13,7 +17,7 @@ Use Python 3.9 or later and Gitleaks 8.24 or later. Run these commands from the 
 ```sh
 python3 -m unittest discover -s tests
 git diff --check
-sh checks.sh
+sh checks.sh --commit
 ```
 
 Include an example that should pass and one that should fail for each changed rule. For profile changes, update the [profile index](docs/index.md), guide and registry together. Check both README files when changing the command line. Describe any manual Resolve checks separately from automated results.

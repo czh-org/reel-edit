@@ -56,6 +56,6 @@ Use an independent Git checkout per device and resume from a [private project in
 
 - **Editors and reviewers** can find the current cut, review status and handoff notes in `00-剪辑索引.md` at the private project root.
 - **AI assistants** should start with [AGENTS.md](AGENTS.md) and follow the [handoff guide](docs/agents/handoff.md).
-- **Developers** can consult the [contribution guide](CONTRIBUTING.md) and report problems with sanitized examples in [GitHub Issues](https://github.com/czh-org/reel-edit/issues).
+- **Developers** use a separate branch for each change and submit a pull request for maintainer review. Consult the [contribution guide](CONTRIBUTING.md) and report problems with sanitized examples in [GitHub Issues](https://github.com/czh-org/reel-edit/issues).
 
 [Glossary](GLOSSARY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)

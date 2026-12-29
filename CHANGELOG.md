@@ -14,6 +14,7 @@ First tagged snapshot after the untagged 0.1.0 development baseline. The Resolve
 
 ### Added
 
+- Require topic branches and pull requests for main. Add a local branch guard to `sh checks.sh --commit` and tag the verified merge.
 - Document cross-device handoffs, routine documentation review and release checks. Verify that VERSION matches the latest dated changelog entry.
 - Four Agent Skills for script-driven Resolve editing, footage selection, read-only review and local delivery.
 - Generate a guarded Resolve MCP assembly script for one revision with separate audio stems or sync sound. Exercise assembly and failure recovery offline.

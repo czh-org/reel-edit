@@ -76,3 +76,13 @@ class Handoff(unittest.TestCase):
         self.assertEqual(versions[0], version)
         self.assertEqual(versions, sorted(set(versions), key=lambda v: tuple(map(int, v.split("."))), reverse=True))
         self.assertIn(f"[Unreleased]: https://github.com/czh-org/reel-edit/compare/v{version}...HEAD", notes)
+
+    def test_commit_guard_rejects_main_before_checks(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as work:
+            subprocess.run(["git", "init", "-q", "-b", "main"], cwd=work, check=True)
+            result = subprocess.run(["sh", ROOT / "checks.sh", "--commit"], cwd=work,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("topic branch", result.stderr)

@@ -56,6 +56,6 @@ python3 reel.py history "$PROJECT/reel-index.json" --variant ep1 --verify
 
 - **剪辑师与审片人**　从私有项目根目录的 `00-剪辑索引.md` 查看当前版本、审片状态和交接记录。
 - **AI 助手**　从 [AGENTS.md](AGENTS.md) 选择任务，按[项目交接说明](docs/agents/handoff.md)恢复上下文。
-- **开发者**　参阅[贡献指南](CONTRIBUTING.md)。提交问题时请使用[GitHub Issues](https://github.com/czh-org/reel-edit/issues)，并提供脱敏示例。
+- **开发者**　每次改动使用独立分支，通过 PR 交由维护者合并。参阅[贡献指南](CONTRIBUTING.md)。提交问题时请使用[GitHub Issues](https://github.com/czh-org/reel-edit/issues)，并提供脱敏示例。
 
 [术语表](GLOSSARY.md) · [路线图](ROADMAP.md) · [变更记录](CHANGELOG.md)

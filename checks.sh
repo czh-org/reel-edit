@@ -1,5 +1,17 @@
 #!/bin/sh
 set -eu
+case "${1:-}" in
+  --commit)
+    branch=$(git branch --show-current)
+    if [ -z "$branch" ] || [ "$branch" = main ]; then
+      echo "Create or switch to a topic branch before committing" >&2
+      exit 1
+    fi
+    git diff --cached --check
+    ;;
+  "") ;;
+  *) echo "Usage: sh checks.sh [--commit]" >&2; exit 2 ;;
+esac
 python3 -m unittest discover -s tests
 python3 - <<'PY'
 import re, subprocess

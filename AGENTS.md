@@ -14,7 +14,7 @@ Read [terms](GLOSSARY.md) and the [local data boundary](docs/adr/0001-local-boun
 
 For editing decisions consult [scoped preferences](docs/editing-preferences.md) in the private project. For machine changes follow [workspace boundaries](docs/adr/0002-project-context.md).
 
-Preserve hooks and verify the contributor account before remote writes. Require explicit authorization for each push, PR and merge. Keep previous cuts and original media intact.
+Create a dedicated branch before every repository change. Run `sh checks.sh --commit` before committing. Route all changes to main through a PR. Only the maintainer merges after required checks. Tag the verified merged commit. Preserve hooks and verify the contributor account before remote writes. Require explicit authorization for each push, PR and merge. Keep previous cuts and original media intact.
 
 ## Agent skills
 
