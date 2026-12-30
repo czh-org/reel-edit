@@ -65,6 +65,19 @@ class Timeline:
         self.duration = acc / speed
         self.frames = int(round(self.duration * FPS))
 
+    def picture_ranges(self, source: float, end: int):
+        """Split a talking shot on output frames, including a splice at its first frame."""
+        first = self.frame(source)
+        starts = {first: source}
+        for offset, (start, _) in zip(self.starts[1:], self.segments[1:]):
+            frame = round(offset / self.speed * FPS)
+            if first <= frame < end:
+                starts[frame] = start
+            elif frame < first and source < start:
+                starts[first] = start + first / FPS * self.speed - offset
+        frames = [*starts, end]
+        return [(a, b, starts[a]) for a, b in zip(frames, frames[1:])]
+
     def out(self, source: float) -> float:
         for i, (s, e) in enumerate(self.segments):
             if s - 1e-6 <= source <= e + 1e-6:
@@ -99,6 +112,14 @@ def media_path(root: Path, name: str) -> Path:
     return result
 
 
+def output_name(c: Dict[str, Any]) -> str:
+    name = c["name"]
+    require(isinstance(name, str) and Path(name).name == name and name not in (".", "..") and "/" not in name and "\\" not in name,
+            "name must be a plain file name")
+    require(name.casefold() != "base", "base is reserved for intermediate video")
+    return name
+
+
 def load(path: Path) -> Dict[str, Any]:
     c = read_json(path)
     keys(c, ("schema", "name", "product", "platform", "speed", "audio", "offer",
@@ -106,6 +127,7 @@ def load(path: Path) -> Dict[str, Any]:
     require(c.get("schema") == 1, "schema must be 1")
     for field in ("name", "product", "platform", "audio", "offer", "confirmed_script", "shots", "callouts", "subtitles", "checks"):
         require(field in c and c[field] not in (None, "", []), "missing or empty: " + field)
+    output_name(c)
     keys(c["audio"], ("source", "segments"), "audio")
     require(all(isinstance(v, str) for v in c["offer"].values()), "offer values must be strings")
     c = dict(c)

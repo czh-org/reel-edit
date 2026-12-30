@@ -117,5 +117,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(media_path(root, "clips/a.mp4"), (root / "clips" / "a.mp4").resolve())
 
 
+class SpliceTests(unittest.TestCase):
+    def test_shot_at_removed_gap_starts_on_retained_picture(self):
+        from config import Timeline
+        t = Timeline([[0, 3], [5, 8]], 1.15)
+        self.assertEqual(t.picture_ranges(3, t.frames), [(78, 156, 5)])
+        self.assertEqual(t.picture_ranges(0, t.frames), [(0, 78, 0), (78, 156, 5)])
+        self.assertEqual(t.picture_ranges(6.5, t.frames), [(117, 156, 6.5)])
+
+
 if __name__ == "__main__":
     unittest.main()
