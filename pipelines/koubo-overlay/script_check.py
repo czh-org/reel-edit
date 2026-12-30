@@ -22,6 +22,10 @@ def chinese_numbers(text: str) -> str:
 
     def repl(m: re.Match) -> str:
         s = m.group(0)
+        if "百" not in s and "十" in s:
+            tens, units = s.split("十", 1)
+            if (not tens or tens in digits) and (not units or units in digits):
+                return str(digits.get(tens, 1) * 10 + digits.get(units, 0))
         if "百" not in s:
             return s
         left, right = s.split("百", 1)
@@ -47,7 +51,7 @@ def chinese_numbers(text: str) -> str:
 def contains(text: str, term: str) -> bool:
     if re.fullmatch(r"\d+(?:\.\d+)?", term):
         return term in numbers(text)
-    return term in text
+    return re.sub(r"\s+", "", term) in re.sub(r"\s+", "", text)
 
 
 def check_text(c: Dict[str, Any]) -> Dict[str, Any]:
@@ -58,6 +62,17 @@ def check_text(c: Dict[str, Any]) -> Dict[str, Any]:
     calls = [callout_text(c, x) for x in c["callouts"]]
     all_on = normalize(" ".join(calls))
     allowed = set(numbers(confirmed))
+    visible = calls + ["".join(s["lines"]) for s in c["subtitles"]]
+
+    for field, label in (("daily", "日常价"), ("promo", "活动价")):
+        if field in c["offer"]:
+            pattern = re.compile(label + r"[为是仅现到手价：:¥￥/\s]*(\d+(?:\.\d+)?)")
+            amounts = pattern.findall(confirmed)
+            if any(x != c["offer"][field] for text in visible for x in pattern.findall(text)):
+                errors.append("画面中的%s与活动配置不一致" % label)
+            if set(amounts) != {c["offer"][field]}:
+                errors.append("%s %s 与已确认脚本中的%s不一致或标注不明确" %
+                              (field, c["offer"][field], label))
 
     for field in checks.get("required_offer_fields", []):
         if field not in c["offer"] or not c["offer"][field]:
@@ -70,7 +85,7 @@ def check_text(c: Dict[str, Any]) -> Dict[str, Any]:
         if normalize(value) not in all_on:
             errors.append("活动字段 %s 未完整出现在花字中：%s" % (field, value))
 
-    for i, text in enumerate(calls + ["".join(s["lines"]) for s in c["subtitles"]]):
+    for text in visible:
         for term in checks.get("forbidden_text", []):
             if contains(text, term):
                 errors.append("画面文字包含其他平台或禁用内容：%s（%s）" % (term, text))
@@ -107,7 +122,12 @@ def check_text(c: Dict[str, Any]) -> Dict[str, Any]:
 
 def check_transcript(c: Dict[str, Any], transcript: str) -> List[str]:
     errors = []
-    texts = [transcript, chinese_numbers(transcript)]
+    compact = re.sub(r"\s+", "", transcript)
+    texts = [transcript, chinese_numbers(compact)]
+    for field in ("daily", "promo"):
+        price = c["offer"].get(field)
+        if price and re.search(r"(?<![\d.])" + re.escape(price) + r"(?:元|块)", texts[1]):
+            errors.append("口播中出现画面专用价格：" + price)
     for term in c["checks"].get("forbidden_audio", []):
         if any(contains(t, term) for t in texts):
             errors.append("转写中出现其他平台或禁用内容：" + term)

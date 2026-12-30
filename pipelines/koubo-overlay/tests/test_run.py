@@ -34,6 +34,40 @@ class RunValidateTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("17", r.stderr)
 
+    def test_render_refuses_existing_outputs_and_media(self):
+        with tempfile.TemporaryDirectory() as d:
+            for work in (Path(d), Path(d) / "old"):
+                work.mkdir(exist_ok=True)
+                original = work / "base.mp4"
+                original.write_bytes(b"keep")
+                r = run("render", "--config", DEMO, "--work", work, "--media-root", d, "--font-dir", d)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("空目录", r.stderr)
+                self.assertEqual(original.read_bytes(), b"keep")
+
+    def test_protect_qa_output_links(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "keep"
+            src.write_bytes(b"keep")
+            for link in (os.link, os.symlink):
+                dest = Path(d) / "qa_report.json"
+                link(src, dest)
+                r = run("qa", "--config", DEMO, "--work", d, "--media-root", d)
+                self.assertIn("拒绝覆盖链接", r.stderr)
+                dest.unlink()
+            self.assertEqual(src.read_bytes(), b"keep")
+
+    def test_reserved_output(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            data = json.loads(DEMO.read_text())
+            data["name"] = "BASE"
+            path = Path(d) / "input.json"
+            path.write_text(json.dumps(data))
+            r = run("validate", "--config", path)
+            self.assertIn("reserved", r.stderr)
+
     def test_render_requires_media_root(self):
         with tempfile.TemporaryDirectory() as d:
             r = run("render", "--config", DEMO, "--work", Path(d) / "work", "--font-dir", d)

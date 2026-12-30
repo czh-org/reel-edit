@@ -27,6 +27,17 @@ class ScriptCheckTests(unittest.TestCase):
     def test_demo_passes_text_checks(self):
         self.assertEqual(check_text(self.compile(self.data))["errors"], [])
 
+    def test_reject_swapped_prices(self):
+        self.data["offer"].update(daily="79", promo="99")
+        self.assertTrue(check_text(self.compile(self.data))["errors"])
+
+    def test_price_labels_in_custom_lines(self):
+        elements = self.data["callouts"][1]["elements"]
+        for daily, promo, valid in (("99", "79", True), ("79", "99", False)):
+            elements[1:] = [{"type": "line", "text": "日常价¥" + daily + "/2盒"},
+                            {"type": "line", "text": "活动价¥" + promo + "/2盒"}]
+            self.assertEqual(not check_text(self.compile(self.data))["errors"], valid)
+
     def test_reject_unconfirmed_number(self):
         d = copy.deepcopy(self.data)
         d["callouts"][0]["elements"].append({"type": "line", "text": "立省¥17"})
@@ -48,7 +59,14 @@ class ScriptCheckTests(unittest.TestCase):
     def test_reject_other_platform_transcript(self):
         c = self.compile(self.data)
         self.assertTrue(check_transcript(c, "这是其他平台"))
+        self.assertTrue(check_transcript(c, "其他\n平台"))
         self.assertEqual(check_transcript(c, "这是示例产品"), [])
+
+    def test_price_is_visual_only(self):
+        c = self.compile(self.data)
+        for text in ("活动价79元", "只要七十九元"):
+            self.assertTrue(check_transcript(c, text))
+        self.assertEqual(check_transcript(c, "每包79克"), [])
 
     def test_chinese_hundreds(self):
         self.assertEqual(chinese_numbers("三百九十六"), "396")
