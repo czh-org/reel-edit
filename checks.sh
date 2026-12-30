@@ -40,7 +40,7 @@ for name in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"
     pipeline_asset = name.startswith(pipeline) and (p.suffix in {".css", ".js"} or name in pipeline_files)
     if p.is_symlink() or p.stat().st_size > 262144 or (p.suffix not in {".md",".py",".yml",".sh"} and name not in {"VERSION",".gitignore"} and not skill_ui and not pipeline_asset):
         raise SystemExit("Unapproved public file: " + name)
-    if re.search(r"/Us[e]rs/|CloudStor[a]ge/|@gmail[.]com",p.read_text()):
+    if re.search(r"/Us[e]rs/|/ho[m]e/|/work[s]pace/|/cur[s]or/|CloudStor[a]ge/|@gmail[.]com",p.read_text()):
         raise SystemExit("Private location or contact")
 PY
 if [ -n "$files_only" ]; then
