@@ -45,9 +45,28 @@ class RunValidateTests(unittest.TestCase):
         self.assertIn("outside the template", r.stderr)
         self.assertFalse((HERE / "work-test").exists())
 
-    def test_qa_command_not_yet_available(self):
-        r = run("qa", "--config", DEMO)
+    def test_qa_requires_media_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = run("qa", "--config", DEMO, "--work", Path(d) / "work")
         self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--media-root", r.stderr)
+
+    def test_qa_fails_when_video_is_missing(self):
+        try:
+            import numpy  # noqa: F401
+            import PIL  # noqa: F401
+        except ImportError as exc:
+            self.skipTest("QA dependencies missing: %s" % exc.name)
+        with tempfile.TemporaryDirectory() as d:
+            r = run("qa", "--config", DEMO, "--work", Path(d) / "work", "--media-root", d, "--skip-asr")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("rendered video not found", r.stderr)
+
+    def test_qa_output_inside_template_is_rejected(self):
+        r = run("qa", "--config", DEMO, "--work", HERE / "work-test", "--media-root", "/tmp")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("outside the template", r.stderr)
+        self.assertFalse((HERE / "work-test").exists())
 
 
 class SrtTests(unittest.TestCase):
