@@ -53,11 +53,10 @@ class RunValidateTests(unittest.TestCase):
         self.assertIn("--media-root", r.stderr)
 
     def test_qa_fails_when_video_is_missing(self):
-        try:
-            import numpy  # noqa: F401
-            import PIL  # noqa: F401
-        except ImportError as exc:
-            self.skipTest("QA dependencies missing: %s" % exc.name)
+        import importlib.util
+        missing = [name for name in ("numpy", "PIL") if importlib.util.find_spec(name) is None]
+        if missing:
+            self.skipTest("QA dependencies missing: " + ", ".join(missing))
         with tempfile.TemporaryDirectory() as d:
             r = run("qa", "--config", DEMO, "--work", Path(d) / "work", "--media-root", d, "--skip-asr")
         self.assertNotEqual(r.returncode, 0)
@@ -66,7 +65,7 @@ class RunValidateTests(unittest.TestCase):
     def test_qa_output_inside_template_is_rejected(self):
         r = run("qa", "--config", DEMO, "--work", HERE / "work-test", "--media-root", "/tmp")
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("outside the template", r.stderr)
+        self.assertIn("输出目录必须在仓库之外", r.stderr)
         self.assertFalse((HERE / "work-test").exists())
 
     def test_output_elsewhere_inside_repo_is_rejected(self):
@@ -111,6 +110,19 @@ class RunValidateTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertNotIn("Traceback", r.stderr)
         self.assertIn("缺少 Python 依赖", r.stderr)
+
+    def test_missing_faster_whisper_has_short_error(self):
+        import importlib.util
+        if any(importlib.util.find_spec(name) is None for name in ("numpy", "PIL")):
+            self.skipTest("QA dependencies missing")
+        if importlib.util.find_spec("faster_whisper") is not None:
+            self.skipTest("faster-whisper installed")
+        sys.path.insert(0, str(HERE))
+        from qa import transcribe
+        with self.assertRaises(ValueError) as caught:
+            transcribe(Path("/nonexistent/video.mp4"), "small")
+        self.assertIn("requirements-asr.txt", str(caught.exception))
+        self.assertIn("--skip-asr", str(caught.exception))
 
 class PythonVersionTests(unittest.TestCase):
     def test_python_older_than_minimum_is_rejected(self):
