@@ -27,7 +27,7 @@ version = Path("VERSION").read_text().strip()
 if not re.fullmatch(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}", version):
     raise SystemExit("Invalid version")
 pipeline = "pipelines/koubo-overlay/"
-pipeline_files = {pipeline + n for n in ("examples/demo.json", "package.json", "package-lock.json", "requirements.txt")}
+pipeline_files = {pipeline + n for n in ("examples/demo.json", "package.json", "package-lock.json", "requirements.txt", "requirements-asr.txt")}
 for name in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"):
     if not name:
         continue

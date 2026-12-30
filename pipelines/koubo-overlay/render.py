@@ -8,8 +8,9 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 from PIL import Image
 
-from config import (CROSSFADE, FPS, GRADE, H, SAFE, W, interval,
+from config import (output_name, CROSSFADE, FPS, GRADE, H, SAFE, W, interval,
                     media_path, require, subtitle_at, write_json)
+from evidence import fingerprints
 from overlays import render_overlays
 
 
@@ -57,20 +58,7 @@ def build_base(c: Dict[str, Any], root: Path, work: Path) -> Path:
     for s in c["shots"]:
         a, b = s["first"], s["end"]
         if s["type"] in ("talking_head", "cta") and s["source"] == c["audio"]["source"]:
-            cuts = [a]
-            for start in tl.starts[1:]:
-                f = int(round(start / c["speed"] * FPS))
-                if a < f < b:
-                    cuts.append(f)
-            cuts.append(b)
-            for x, y in zip(cuts, cuts[1:]):
-                if x == a:
-                    src_in = float(s["start"])
-                else:
-                    # Use the exact splice boundary rather than its rounded frame.
-                    nearest = min(range(1, len(tl.starts)),
-                                  key=lambda i: abs(tl.starts[i] / c["speed"] * FPS - x))
-                    src_in = float(tl.segments[nearest][0])
+            for x, y, src_in in tl.picture_ranges(s["start"], b):
                 make(s, x, y, src_in, 1 / c["speed"])
         else:
             factor = 1.0
@@ -241,17 +229,12 @@ def composite(c: Dict[str, Any], work: Path, base: Path, audio: Path) -> Path:
     return out
 
 
-def output_name(c: Dict[str, Any]) -> str:
-    name = c["name"]
-    require(Path(name).name == name and name not in (".", "..") and "/" not in name and "\\" not in name,
-            "name must be a plain file name")
-    return name
-
-
 def render(c: Dict[str, Any], root: Path, work: Path, font_dir: Path, chrome: str = "") -> Path:
     work.mkdir(parents=True, exist_ok=True)
     output_name(c)
     render_overlays(c, work, font_dir, chrome)
     audio = build_audio(c, root, work)
     base = build_base(c, root, work)
-    return composite(c, work, base, audio)
+    video = composite(c, work, base, audio)
+    write_json(work / "render_hashes.json", fingerprints(c, video))
+    return video

@@ -6,8 +6,6 @@
 
 ## 安装
 
-> 当前已包含 `run.py` 的 `validate`、`overlay` 和 `render` 命令。下文的 `qa` 和 `all` 命令、质检输出文件和转写依赖，由下一个 PR 补齐。在它们加入之前，`qa` 和 `all` 还不能运行。
-
 本流程需要 Python 3.10 或更高版本。仓库根目录的工具仍支持 Python 3.9。
 
 此外还需要：
@@ -23,7 +21,7 @@
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip install faster-whisper   # 成片重新转写时需要
+python -m pip install -r requirements-asr.txt   # 成片重新转写时需要
 npm ci                                 # 安装 package-lock.json 固定的 puppeteer-core 23.11.1；node_modules 不提交
 ```
 
@@ -46,7 +44,7 @@ export KOUBO_CHROME="/path/to/chrome"              # 可选，默认自动查找
 export KOUBO_NODE_MODULES="/path/to/node_modules"  # 可选
 
 python3 run.py validate --config "$PROJECT/video.json"
-python3 run.py overlay  --config "$PROJECT/video.json" --work "$PROJECT/video-work"
+python3 run.py overlay  --config "$PROJECT/video.json" --work "$PROJECT/preview-work"
 python3 run.py all      --config "$PROJECT/video.json" --media-root "$PROJECT/media" --work "$PROJECT/video-work"
 ```
 
@@ -58,7 +56,9 @@ python3 run.py qa --config "$PROJECT/video.json" --media-root "$PROJECT/media" -
 
 `--skip-asr` 跳过成片转写，只用于调试。使用它时，质检结果标记为 `incomplete`（未完成）。
 
-输出保存在工作目录中，包括与配置同名的 MP4 和 SRT、`qa_report.json`、`qa_sheet.jpg`、`transcript.txt`、`script-check.md` 和中间文件。再次运行会重建同一工作目录中的中间文件。不同版本请使用不同的工作目录。
+输出保存在工作目录中，包括以配置中 `name` 命名的 MP4 和 SRT、`qa_report.json`、`qa_sheet.jpg`、`transcript.txt`、`script-check.md` 和中间文件。`overlay`、`render` 和 `all` 各自使用新的空目录，`base` 为中间视频保留名。只有 `qa` 复用成片目录。它通过 `render_hashes.json` 核对配置、成片、字体和排版报告，旧版缺少指纹时需在新目录重新渲染。成片音视频时长相差超过两帧会报错。
+
+在已确认脚本中用“日常价99元，活动价79元”这样的明确标签分别标注两种价。每种价格只允许一个金额。价格仅上屏。转写检查可识别跨段禁词及常见带元或块的价格，中文数字和同音词仍需人工复核。
 
 ## 配置
 

@@ -20,12 +20,14 @@ def main() -> int:
     from config import load, require
 
     p = argparse.ArgumentParser(description="独立口播花字渲染流程，不连接 DaVinci Resolve。")
-    p.add_argument("command", choices=("validate", "overlay", "render"))
+    p.add_argument("command", choices=("validate", "overlay", "render", "qa", "all"))
     p.add_argument("--config", required=True, type=Path)
     p.add_argument("--media-root", type=Path, help="素材根目录；配置中的素材路径相对此目录")
     p.add_argument("--work", type=Path, help="仓库外的输出目录，每个视频使用独立目录")
     p.add_argument("--font-dir", type=Path, default=os.environ.get("KOUBO_FONT_DIR"))
     p.add_argument("--chrome", default=os.environ.get("KOUBO_CHROME", ""))
+    p.add_argument("--whisper-model", default="medium")
+    p.add_argument("--skip-asr", action="store_true", help="仅用于离线调试，QA 会标记为未完成")
     a = p.parse_args()
     try:
         c = load(a.config)
@@ -43,16 +45,32 @@ def main() -> int:
         work = a.work.resolve()
         require(work != REPO and REPO not in work.parents, "输出目录必须在仓库之外：" + str(work))
         work.mkdir(parents=True, exist_ok=True)
-        if a.command in ("overlay", "render"):
+        if a.command != "qa":
+            require(not any(work.iterdir()), "请使用新的空目录，避免覆盖素材和旧版本")
+        else:
+            for name in ("qa_report.json", "qa_sheet.jpg", "transcript.txt", "script-check.md"):
+                target = work / name
+                require(not target.is_symlink() and (not target.exists() or target.stat().st_nlink == 1),
+                        "拒绝覆盖链接文件 " + name)
+        if a.command in ("overlay", "render", "all"):
             require(a.font_dir is not None, "--font-dir or KOUBO_FONT_DIR is required")
         if a.command == "overlay":
             from overlays import render_overlays
             render_overlays(c, work, a.font_dir, a.chrome)
             return 0
-        if a.command == "render":
-            require(a.media_root is not None, "--media-root is required")
+        require(a.media_root is not None, "--media-root is required")
+        if a.command in ("render", "all"):
             from render import render
             print(render(c, a.media_root.resolve(), work, a.font_dir, a.chrome))
+        if a.command in ("qa", "all"):
+            from qa import run_qa
+            result = run_qa(c, a.media_root.resolve(), work, a.whisper_model, a.skip_asr)
+            print(result["status"])
+            for e in result["errors"]:
+                print("ERROR:", e, file=sys.stderr)
+            for w in result["warnings"]:
+                print("WARNING:", w, file=sys.stderr)
+            return 1 if result["errors"] else 0
         return 0
     except (ValueError, KeyError) as exc:
         print("ERROR:", exc, file=sys.stderr)
