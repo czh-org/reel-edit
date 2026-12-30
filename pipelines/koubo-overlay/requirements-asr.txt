@@ -1,0 +1,2 @@
+# Optional. Re-transcription of the rendered video. Supports Python 3.10 or later.
+faster-whisper==1.2.1

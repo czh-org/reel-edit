@@ -1,0 +1,8 @@
+{
+  "name": "koubo-overlay",
+  "private": true,
+  "description": "口播花字流程：用无头 Chromium 渲染透明花字和字幕图片",
+  "dependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}

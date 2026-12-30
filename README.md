@@ -19,6 +19,10 @@ Reel Edit 是面向 DaVinci Resolve 的 AI 剪辑工作流。剪辑师把脚本�
 
 当前聚焦[产品实拍配音促销](docs/index.md)，另有真人演示和访谈示例。新组接脚本已做离线验证，真实工程写入与批量制作仍需验证。每个客户端需单独具备 Resolve MCP 能力。画面、声音和成片由人最终验收。
 
+## 独立的口播花字流程
+
+[pipelines/koubo-overlay](pipelines/koubo-overlay/README.md) 是一个独立的本地渲染流程。它用 HTML/CSS、无头 Chromium（浏览器内核）和 FFmpeg，把真实口播和产品实拍素材生成为带字幕和花字的竖屏视频。这个流程不使用 DaVinci Resolve，也不使用上面的命令和技能。它需要 Python 3.10 或更高版本。
+
 ## 权利与授权
 
 **保留所有权利。** 本仓库公开供查阅，未额外授予使用或商业化许可。详见[权利声明](NOTICE.md)。
