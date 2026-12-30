@@ -2,16 +2,23 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+MIN_PYTHON = (3, 10)
 sys.path.insert(0, str(HERE))
-
-from config import load, require
 
 
 def main() -> int:
+    if sys.version_info < MIN_PYTHON:
+        print("ERROR: 口播花字流程需要 Python %d.%d 或更高版本，当前是 %s" % (MIN_PYTHON + (sys.version.split()[0],)),
+              file=sys.stderr)
+        return 1
+    from config import load, require
+
     p = argparse.ArgumentParser(description="独立口播花字渲染流程，不连接 DaVinci Resolve。")
     p.add_argument("command", choices=("validate", "overlay", "render"))
     p.add_argument("--config", required=True, type=Path)
@@ -34,7 +41,7 @@ def main() -> int:
             return 0
         require(a.work is not None, "--work is required")
         work = a.work.resolve()
-        require(work != HERE and HERE not in work.parents, "output directory must be outside the template")
+        require(work != REPO and REPO not in work.parents, "输出目录必须在仓库之外：" + str(work))
         work.mkdir(parents=True, exist_ok=True)
         if a.command in ("overlay", "render"):
             require(a.font_dir is not None, "--font-dir or KOUBO_FONT_DIR is required")
@@ -47,8 +54,19 @@ def main() -> int:
             from render import render
             print(render(c, a.media_root.resolve(), work, a.font_dir, a.chrome))
         return 0
-    except (ValueError, KeyError, FileNotFoundError) as exc:
+    except (ValueError, KeyError) as exc:
         print("ERROR:", exc, file=sys.stderr)
+        return 1
+    except FileNotFoundError as exc:
+        print("ERROR: 找不到文件或命令：%s" % (exc.filename or exc), file=sys.stderr)
+        return 1
+    except ModuleNotFoundError as exc:
+        print("ERROR: 缺少 Python 依赖 %s，请先运行 python -m pip install -r requirements.txt" % exc.name,
+              file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as exc:
+        tool = Path(str(exc.cmd[0])).name if isinstance(exc.cmd, (list, tuple)) and exc.cmd else str(exc.cmd)
+        print("ERROR: 外部命令 %s 执行失败，退出码 %s" % (tool, exc.returncode), file=sys.stderr)
         return 1
 
 

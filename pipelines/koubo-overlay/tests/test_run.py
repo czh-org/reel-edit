@@ -15,6 +15,7 @@ def run(*args):
                           capture_output=True, text=True, cwd=HERE)
 
 
+@unittest.skipIf(sys.version_info < (3, 10), "pipeline requires Python 3.10 or later")
 class RunValidateTests(unittest.TestCase):
     def test_validate_demo(self):
         r = run("validate", "--config", DEMO)
@@ -42,12 +43,68 @@ class RunValidateTests(unittest.TestCase):
     def test_output_inside_template_is_rejected(self):
         r = run("overlay", "--config", DEMO, "--work", HERE / "work-test", "--font-dir", "/nonexistent")
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("outside the template", r.stderr)
+        self.assertIn("输出目录必须在仓库之外", r.stderr)
         self.assertFalse((HERE / "work-test").exists())
 
     def test_qa_command_not_yet_available(self):
         r = run("qa", "--config", DEMO)
         self.assertNotEqual(r.returncode, 0)
+
+    def test_output_elsewhere_inside_repo_is_rejected(self):
+        repo = HERE.parents[1]
+        targets = [repo / "review-work-probe", HERE / ".." / ".." / "review-work-probe", repo]
+        for target in targets:
+            with self.subTest(target=str(target)):
+                r = run("overlay", "--config", DEMO, "--work", target, "--font-dir", "/nonexistent")
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("输出目录必须在仓库之外", r.stderr)
+        self.assertFalse((repo / "review-work-probe").exists())
+
+    def test_output_symlink_into_repo_is_rejected(self):
+        repo = HERE.parents[1]
+        with tempfile.TemporaryDirectory() as d:
+            link = Path(d) / "link-to-repo"
+            link.symlink_to(repo, target_is_directory=True)
+            r = run("overlay", "--config", DEMO, "--work", link / "review-work-probe", "--font-dir", "/nonexistent")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("输出目录必须在仓库之外", r.stderr)
+        self.assertFalse((repo / "review-work-probe").exists())
+
+    def test_external_command_failure_has_short_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            fonts = Path(d) / "fonts"
+            fonts.mkdir()
+            for name in ("MiSans-Heavy.ttf", "Geist-VariableFont_wght.ttf"):
+                (fonts / name).write_bytes(b"")
+            r = run("overlay", "--config", DEMO, "--work", Path(d) / "work",
+                    "--font-dir", fonts, "--chrome", "/nonexistent/chrome")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertIn("外部命令", r.stderr)
+
+    def test_missing_render_dependency_has_short_error(self):
+        import importlib.util
+        if importlib.util.find_spec("numpy") is not None and importlib.util.find_spec("PIL") is not None:
+            self.skipTest("render dependencies installed")
+        with tempfile.TemporaryDirectory() as d:
+            r = run("render", "--config", DEMO, "--work", Path(d) / "work",
+                    "--media-root", d, "--font-dir", d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertIn("缺少 Python 依赖", r.stderr)
+
+class PythonVersionTests(unittest.TestCase):
+    def test_python_older_than_minimum_is_rejected(self):
+        import shutil
+        old = shutil.which("python3.9")
+        if old is None:
+            self.skipTest("python3.9 not installed")
+        r = subprocess.run([old, str(HERE / "run.py"), "validate", "--config", str(DEMO)],
+                           capture_output=True, text=True, cwd=HERE)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Python 3.10", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
 
 
 class SrtTests(unittest.TestCase):

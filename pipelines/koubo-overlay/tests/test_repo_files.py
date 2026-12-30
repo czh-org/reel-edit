@@ -47,7 +47,7 @@ class PipelineFileChecks(unittest.TestCase):
     def test_pipeline_assets_are_allowed(self):
         for name in (PIPELINE + "style.css", PIPELINE + "render_overlays.js", PIPELINE + "examples/demo.json",
                      PIPELINE + "package.json", PIPELINE + "package-lock.json",
-                     PIPELINE + "requirements.txt", PIPELINE + "requirements-asr.txt"):
+                     PIPELINE + "requirements.txt"):
             with self.subTest(name=name):
                 self.add(name, "{}\n")
                 result = self.files_check()
