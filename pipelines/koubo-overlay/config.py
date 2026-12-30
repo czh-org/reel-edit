@@ -31,6 +31,15 @@ def write_json(path: Path, data: Any) -> None:
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def number(value: Any, where: str) -> float:
+    require(is_number(value), where + " 必须是数字")
+    return float(value)
+
+
 class Timeline:
     """Maps original rough-cut seconds to the spliced, sped-up output."""
 
@@ -43,8 +52,9 @@ class Timeline:
         acc = 0.0
         previous = 0.0
         for i, pair in enumerate(segments):
-            require(len(pair) == 2, "audio segment needs [start, end]")
+            require(isinstance(pair, (list, tuple)) and len(pair) == 2, "audio segment needs [start, end]")
             s, e = pair
+            require(is_number(s) and is_number(e), "audio.segments 的开始和结束必须是数字")
             require(0 <= previous <= s < e, "audio segments must be ordered and non-overlapping")
             require(e - s > CROSSFADE * 2, "audio segment too short")
             if i:
@@ -60,14 +70,6 @@ class Timeline:
             if s - 1e-6 <= source <= e + 1e-6:
                 return (self.starts[i] + source - s) / self.speed
         raise ValueError("time %.3f is outside retained audio segments" % source)
-
-    def source(self, output: float) -> float:
-        t = output * self.speed
-        chosen = 0
-        for i, start in enumerate(self.starts):
-            if t >= start - 1e-6:
-                chosen = i
-        return self.segments[chosen][0] + t - self.starts[chosen]
 
     def frame(self, source: float) -> int:
         return max(0, min(self.frames, int(round(self.out(source) * FPS))))
@@ -107,7 +109,7 @@ def load(path: Path) -> Dict[str, Any]:
     keys(c["audio"], ("source", "segments"), "audio")
     require(all(isinstance(v, str) for v in c["offer"].values()), "offer values must be strings")
     c = dict(c)
-    c["speed"] = float(c.get("speed", 1.15))
+    c["speed"] = number(c.get("speed", 1.15), "speed")
     tl = Timeline(c["audio"]["segments"], c["speed"])
 
     shots = []
@@ -117,9 +119,14 @@ def load(path: Path) -> Dict[str, Any]:
         require(s["id"] not in ids, "duplicate shot id: " + str(s["id"]))
         ids.add(s["id"])
         require(s["type"] in SHOT_TYPES, "unknown shot type: " + str(s["type"]))
+        number(s["start"], "shot %s 的 start" % s["id"])
+        for field in ("in", "zoom", "source_duration"):
+            if field in s:
+                number(s[field], "shot %s 的 %s" % (s["id"], field))
         require(float(s.get("zoom", 1)) >= 1, "zoom must be >= 1; padding is not supported")
         anchor = s.get("anchor", [0.5, 0.5])
-        require(len(anchor) == 2 and all(0 <= x <= 1 for x in anchor), "anchor must be within [0,1]")
+        require(isinstance(anchor, (list, tuple)) and len(anchor) == 2 and all(is_number(x) and 0 <= x <= 1 for x in anchor),
+                "anchor must be within [0,1]")
         require(s.get("rotate", "none") in ("none", "cw", "ccw"), "invalid rotation")
         if s["type"] == "talking_head":
             require(s["source"] == c["audio"]["source"], "talking head must use the main audio source")
@@ -139,6 +146,9 @@ def load(path: Path) -> Dict[str, Any]:
         keys(item, ("shot", "elements", "start", "end", "position"), "callout")
         require(item["shot"] in by_id, "callout references unknown shot")
         s = by_id[item["shot"]]
+        for field in ("start", "end"):
+            if field in item:
+                number(item[field], "callout %d 的 %s" % (i, field))
         a = tl.frame(item["start"]) if "start" in item else s["first"]
         b = tl.frame(item["end"]) if "end" in item else s["end"]
         require(s["first"] <= a < b <= s["end"], "callout %d is outside its shot %s" % (i, s["id"]))
@@ -153,6 +163,8 @@ def load(path: Path) -> Dict[str, Any]:
     for i, item in enumerate(c["subtitles"]):
         keys(item, ("start", "end", "lines"), "subtitle")
         require(1 <= len(item["lines"]) <= 2, "subtitle needs one or two lines")
+        number(item["start"], "subtitle %d 的 start" % i)
+        number(item["end"], "subtitle %d 的 end" % i)
         a, b = tl.out(item["start"]), tl.out(item["end"])
         require(a < b, "subtitle end must follow start")
         subs.append({"id": "sub_%02d" % i, "start": a, "end": b, "lines": item["lines"]})
@@ -166,6 +178,20 @@ def load(path: Path) -> Dict[str, Any]:
 
     keys(c["checks"], ("excluded_sources", "forbidden_audio", "forbidden_text", "required_offer_fields",
                        "script_rows", "blue_packaging"), "checks")
+    rows = c["checks"].get("script_rows", [])
+    require(isinstance(rows, list), "checks.script_rows 必须是数组")
+    for i, row in enumerate(rows):
+        where = "checks.script_rows[%d]" % i
+        require(isinstance(row, dict), where + " 必须是对象")
+        keys(row, ("script", "subtitles", "callouts", "required", "confirmed", "note"), where)
+        require(isinstance(row.get("script"), str), where + " 缺少 script 文字")
+        for field, size in (("subtitles", len(c["subtitles"])), ("callouts", len(c["callouts"]))):
+            indexes = row.get(field, [])
+            require(isinstance(indexes, list), where + " 的 " + field + " 必须是数组")
+            for index in indexes:
+                require(isinstance(index, int) and not isinstance(index, bool),
+                        where + " 的 " + field + " 索引必须是整数")
+                require(0 <= index < size, "%s 的 %s 索引 %d 超出范围（共 %d 项）" % (where, field, index, size))
     c.update(shots=shots, callouts=callouts, subtitles=subs, timeline=tl)
     return c
 
