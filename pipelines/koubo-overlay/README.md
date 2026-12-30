@@ -6,6 +6,8 @@
 
 ## 安装
 
+> 当前已包含 `run.py` 的 `validate`、`overlay` 和 `render` 命令。下文的 `qa` 和 `all` 命令、质检输出文件和转写依赖，由下一个 PR 补齐。在它们加入之前，`qa` 和 `all` 还不能运行。
+
 本流程需要 Python 3.10 或更高版本。仓库根目录的工具仍支持 Python 3.9。
 
 此外还需要：
@@ -28,7 +30,6 @@ npm ci                                 # 安装 package-lock.json 固定的 pupp
 把以下字体放进同一个目录，再用下文的 `KOUBO_FONT_DIR` 指定该目录：
 
 - `MiSans-Heavy.ttf`
-- `MiSans-Bold.ttf`
 - `Geist-VariableFont_wght.ttf`
 
 ## 运行新产品

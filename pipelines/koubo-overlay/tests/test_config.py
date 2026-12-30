@@ -77,6 +77,41 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 media_path(Path(tempfile.gettempdir()), name)
 
+    def assert_rejected(self, data, fragment):
+        with self.assertRaises(ValueError) as caught:
+            self.compile(data)
+        self.assertIn(fragment, str(caught.exception))
+
+    def test_reject_script_rows_index_out_of_range(self):
+        for field in ("subtitles", "callouts"):
+            d = copy.deepcopy(self.data)
+            d["checks"]["script_rows"][0][field] = [9]
+            with self.subTest(field=field):
+                self.assert_rejected(d, "超出范围")
+
+    def test_reject_script_rows_non_integer_index(self):
+        for bad in ("0", 1.5, True, -1):
+            d = copy.deepcopy(self.data)
+            d["checks"]["script_rows"][0]["subtitles"] = [bad]
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.compile(d)
+
+    def test_reject_non_numeric_times(self):
+        cases = [
+            (lambda d: d["audio"].__setitem__("segments", [["0", 3], [5, 8]]), "audio.segments"),
+            (lambda d: d["audio"].__setitem__("segments", [[0, None], [5, 8]]), "audio.segments"),
+            (lambda d: d.__setitem__("speed", "fast"), "speed"),
+            (lambda d: d["shots"][1].__setitem__("start", "5"), "start"),
+            (lambda d: d["shots"][1].__setitem__("in", "0"), "in"),
+            (lambda d: d["callouts"][0].__setitem__("end", "1"), "end"),
+            (lambda d: d["subtitles"][0].__setitem__("start", "0"), "start"),
+        ]
+        for mutate, fragment in cases:
+            d = copy.deepcopy(self.data)
+            mutate(d)
+            with self.subTest(fragment=fragment):
+                self.assert_rejected(d, fragment)
+
     def test_accept_relative_media(self):
         root = Path(tempfile.gettempdir())
         self.assertEqual(media_path(root, "clips/a.mp4"), (root / "clips" / "a.mp4").resolve())

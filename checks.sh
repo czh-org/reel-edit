@@ -27,7 +27,7 @@ version = Path("VERSION").read_text().strip()
 if not re.fullmatch(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}", version):
     raise SystemExit("Invalid version")
 pipeline = "pipelines/koubo-overlay/"
-pipeline_files = {pipeline + n for n in ("examples/demo.json", "package.json", "package-lock.json", "requirements.txt", "requirements-asr.txt")}
+pipeline_files = {pipeline + n for n in ("examples/demo.json", "package.json", "package-lock.json", "requirements.txt")}
 for name in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"):
     if not name:
         continue
@@ -40,7 +40,7 @@ for name in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"
     pipeline_asset = name.startswith(pipeline) and (p.suffix in {".css", ".js"} or name in pipeline_files)
     if p.is_symlink() or p.stat().st_size > 262144 or (p.suffix not in {".md",".py",".yml",".sh"} and name not in {"VERSION",".gitignore"} and not skill_ui and not pipeline_asset):
         raise SystemExit("Unapproved public file: " + name)
-    if re.search(r"/Us[e]rs/|CloudStor[a]ge/|@gmail[.]com",p.read_text()):
+    if re.search(r"/Us[e]rs/|/ho[m]e/|/work[s]pace/|/cur[s]or/|CloudStor[a]ge/|@gmail[.]com",p.read_text()):
         raise SystemExit("Private location or contact")
 PY
 if [ -n "$files_only" ]; then
