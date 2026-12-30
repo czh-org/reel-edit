@@ -10,9 +10,9 @@ from typing import Any, Dict, List
 import numpy as np
 from PIL import Image, ImageDraw
 
-from config import FPS, read_json, require, write_json
-from render import output_name
-from script_check import check_transcript, write_report
+from config import FPS, output_name, read_json, require, write_json
+from evidence import fingerprints, quality_errors
+from script_check import write_report
 
 
 def loudness(video: Path) -> Dict[str, float]:
@@ -100,44 +100,40 @@ def contact_sheet(c: Dict[str, Any], video: Path, path: Path) -> None:
 def run_qa(c: Dict[str, Any], root: Path, work: Path, model: str = "medium", skip_asr: bool = False) -> Dict[str, Any]:
     video = work / (output_name(c) + ".mp4")
     require(video.is_file(), "rendered video not found")
+    proof = fingerprints(c, video)
+    require(read_json(work / "render_hashes.json") == proof, "render evidence changed; render again")
     overlay = read_json(work / "overlay_qa.json")
     fonts = read_json(work / "fonts.json")
     scanned = scan(c, video)
     audio = loudness(video)
     cuts = silence_report(c, root)
-    errors: List[str] = []
+    audio["seconds"] = float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=duration",
+        "-of", "csv=p=0", str(video)]))
+    errors = quality_errors(c["timeline"].frames, scanned["decoded_frames"], overlay, audio)
     warnings: List[str] = []
-    for k in ("safe_violations", "overlaps", "callout_boundary_violations"):
-        if overlay[k]:
-            errors.append("%s: %d" % (k, overlay[k]))
     if fonts["failures"] or any(f not in ("MiSans", "Geist") for f in fonts["used"]):
         errors.append("font fallback detected")
-    if scanned["decoded_frames"] != c["timeline"].frames:
-        errors.append("decoded frame count differs from timeline")
     if scanned["dark_edges"]:
         errors.append("dark frame edges detected; inspect for filler")
     if scanned["blue_candidates"]:
         warnings.append("blue pixels detected; manually verify there is no forbidden packaging")
-    if abs(audio["integrated_lufs"] + 14) > .5:
-        errors.append("loudness is outside -14 +/- 0.5 LUFS")
-    if audio["true_peak_dbfs"] > -1:
-        errors.append("true peak exceeds -1 dBFS")
     if any(not x["quiet"] for x in cuts):
         warnings.append("one or more audio cuts are not below -30 dBFS; listen to the splice")
     transcript = "" if skip_asr else transcribe(video, model)
     if skip_asr:
+        (work / "transcript.txt").write_text("", encoding="utf-8")
         warnings.append("re-transcription skipped; QA is incomplete")
     else:
         require(bool(transcript.strip()), "re-transcription returned no text")
         (work / "transcript.txt").write_text(transcript + "\n", encoding="utf-8")
-        errors.extend(check_transcript(c, transcript))
     script = write_report(c, work / "script-check.md", transcript)
     errors.extend(script["errors"])
     warnings.extend(script["warnings"])
     contact_sheet(c, video, work / "qa_sheet.jpg")
     result = {
         "status": "failed" if errors else ("incomplete" if skip_asr else "needs_visual_review"),
-        "errors": errors, "warnings": warnings,
+        "hashes": proof, "errors": errors, "warnings": warnings,
         "overlay": overlay, "fonts": fonts, "audio": audio, "audio_cuts": cuts,
         "video": scanned,
         "manual_review": ["全片检查边缘是否有模糊填充或空白", "检查禁出包装、手部遮挡和碳水画面",

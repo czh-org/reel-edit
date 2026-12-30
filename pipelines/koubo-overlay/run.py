@@ -45,6 +45,13 @@ def main() -> int:
         work = a.work.resolve()
         require(work != REPO and REPO not in work.parents, "输出目录必须在仓库之外：" + str(work))
         work.mkdir(parents=True, exist_ok=True)
+        if a.command != "qa":
+            require(not any(work.iterdir()), "请使用新的空目录，避免覆盖素材和旧版本")
+        else:
+            for name in ("qa_report.json", "qa_sheet.jpg", "transcript.txt", "script-check.md"):
+                target = work / name
+                require(not target.is_symlink() and (not target.exists() or target.stat().st_nlink == 1),
+                        "拒绝覆盖链接文件 " + name)
         if a.command in ("overlay", "render", "all"):
             require(a.font_dir is not None, "--font-dir or KOUBO_FONT_DIR is required")
         if a.command == "overlay":
