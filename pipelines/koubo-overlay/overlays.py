@@ -97,7 +97,6 @@ def callout_text(c: Dict[str, Any], call: Dict[str, Any]) -> str:
     return " / ".join(t for e in call["elements"] for t in element_text(e, c["offer"]))
 
 
-# The original upper blocks used slightly different tops; elements may carry a top offset.
 def block_style(call: Dict[str, Any]) -> str:
     p = call["position"]
     if p == "lower":
@@ -114,7 +113,6 @@ def render_overlays(c: Dict[str, Any], work: Path, font_dir: Path, chrome: str =
     d.mkdir(parents=True, exist_ok=True)
     fonts = {
         "__MISANS_HEAVY__": Path(font_dir) / "MiSans-Heavy.ttf",
-        "__MISANS_BOLD__": Path(font_dir) / "MiSans-Bold.ttf",
         "__GEIST__": Path(font_dir) / "Geist-VariableFont_wght.ttf",
     }
     css = (HERE / "style.css").read_text(encoding="utf-8")
@@ -145,9 +143,11 @@ def render_overlays(c: Dict[str, Any], work: Path, font_dir: Path, chrome: str =
             if executable:
                 break
     if not executable:
-        mac = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-        if mac.is_file():
-            executable = str(mac)
+        for mac in (Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+                    Path.home() / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"):
+            if mac.is_file():
+                executable = str(mac)
+                break
     require(bool(executable), "Chrome/Chromium not found; set KOUBO_CHROME")
     spec_path = work / "overlay_spec.json"
     write_json(spec_path, {"chrome": executable, "items": spec})

@@ -6,7 +6,7 @@
 
 ## 安装
 
-> 当前已包含说明文档、配置校验和 `examples/demo.json`。下文的依赖文件、`run.py` 命令和安装步骤，由本堆叠的后续 PR 依次补齐。在它们加入之前，这些命令还不能运行。
+> 当前已包含说明文档、配置校验、`examples/demo.json`、花字渲染和 Node 依赖声明。下文的 `run.py` 命令和 Python 依赖文件，由本堆叠的后续 PR 依次补齐。在它们加入之前，这些命令还不能运行。
 
 本流程需要 Python 3.10 或更高版本。仓库根目录的工具仍支持 Python 3.9。
 
@@ -30,7 +30,6 @@ npm ci                                 # 安装 package-lock.json 固定的 pupp
 把以下字体放进同一个目录，再用下文的 `KOUBO_FONT_DIR` 指定该目录：
 
 - `MiSans-Heavy.ttf`
-- `MiSans-Bold.ttf`
 - `Geist-VariableFont_wght.ttf`
 
 ## 运行新产品
