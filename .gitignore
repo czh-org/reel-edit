@@ -24,3 +24,9 @@ private/
 [Pp][Rr][Ee][Ff][Ee][Rr][Ee][Nn][Cc][Ee][Ss].md
 runs/
 .cache/
+
+# Standalone koubo overlay pipeline: only its fictional example and pinned Node manifests.
+pipelines/koubo-overlay/node_modules/
+!pipelines/koubo-overlay/examples/demo.json
+!pipelines/koubo-overlay/package.json
+!pipelines/koubo-overlay/package-lock.json

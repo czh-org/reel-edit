@@ -19,6 +19,10 @@ Reel Edit is an agent-assisted editing workflow for DaVinci Resolve. Give an age
 
 The main [editing profile](docs/index.md) covers product promotions with voiceover. Presenter demos and interviews are examples. The new assembly script has offline tests. Live writes and batch production still need validation. Each host needs its own Resolve MCP connection. Editors retain final sign-off.
 
+## Standalone talking-head overlay pipeline
+
+[pipelines/koubo-overlay](pipelines/koubo-overlay/README.md) is a separate local rendering pipeline. It uses HTML/CSS, headless Chromium and FFmpeg to turn real talking-head and product footage into vertical videos with subtitles and on-screen text. It does not use DaVinci Resolve, the commands above or the skills. It requires Python 3.10 or later. Its documentation is in Simplified Chinese.
+
 ## Rights and licensing
 
 **All rights reserved.** This repository is public for inspection. No additional license for use or commercialization is granted. See the [rights notice](NOTICE.md).
