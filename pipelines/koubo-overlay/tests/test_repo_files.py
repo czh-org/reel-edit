@@ -47,7 +47,8 @@ class PipelineFileChecks(unittest.TestCase):
 
     def test_pipeline_assets_are_allowed(self):
         for name in (PIPELINE + "style.css", PIPELINE + "render_overlays.js", PIPELINE + "examples/demo.json",
-                     PIPELINE + "package.json", PIPELINE + "package-lock.json"):
+                     PIPELINE + "package.json", PIPELINE + "package-lock.json",
+                     PIPELINE + "requirements.txt", PIPELINE + "requirements-asr.txt"):
             with self.subTest(name=name):
                 self.add(name, "{}\n")
                 result = self.files_check()
@@ -57,7 +58,7 @@ class PipelineFileChecks(unittest.TestCase):
 
     def test_same_types_outside_pipeline_are_rejected(self):
         for name in ("style.css", "docs/style.css", "tools/render.js", "examples/demo.json",
-                     "package.json", "package-lock.json", "skills/reel-edit/style.css",
+                     "package.json", "package-lock.json", "requirements.txt", "skills/reel-edit/style.css",
                      "pipelines/other/style.css"):
             with self.subTest(name=name):
                 self.add(name, "{}\n")
@@ -71,7 +72,7 @@ class PipelineFileChecks(unittest.TestCase):
         for name in (PIPELINE + "out.mp4", PIPELINE + "frame.png", PIPELINE + "MiSans-Bold.ttf",
                      PIPELINE + "Geist-VariableFont_wght.ttf", PIPELINE + "demo.srt",
                      PIPELINE + "examples/tmall.json", PIPELINE + "campaign.json",
-                     PIPELINE + "examples/demo.json.bak"):
+                     PIPELINE + "examples/demo.json.bak", PIPELINE + "requirements.in"):
             with self.subTest(name=name):
                 self.add(name, b"\x00\x01" if name.endswith((".mp4", ".png", ".ttf")) else "{}\n")
                 result = self.files_check()

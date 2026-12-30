@@ -20,7 +20,7 @@
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install Pillow numpy
+python -m pip install -r requirements.txt
 python -m pip install faster-whisper   # 成片重新转写时需要
 npm ci                                 # 安装 package-lock.json 固定的 puppeteer-core 23.11.1；node_modules 不提交
 ```
