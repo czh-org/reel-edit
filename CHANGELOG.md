@@ -4,6 +4,10 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Added
+
+- Add a standalone talking-head overlay pipeline in `pipelines/koubo-overlay/`. It renders vertical videos with subtitles and on-screen text locally using HTML/CSS, headless Chromium and FFmpeg, without DaVinci Resolve. It validates a per-video JSON config, checks on-screen text against the confirmed script, and runs output quality checks. It requires Python 3.10 or later and does not change the root CLI or the Resolve skills.
+
 ## [0.1.1] - 2026-12-29
 
 First tagged snapshot after the untagged 0.1.0 development baseline. The Resolve assembly path has offline tests. Live writes and multi-cut production remain experimental.
