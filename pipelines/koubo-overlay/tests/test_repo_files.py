@@ -1,5 +1,4 @@
 """Allow and deny cases for the koubo overlay pipeline file exceptions."""
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -86,6 +85,16 @@ class PipelineFileChecks(unittest.TestCase):
         result = self.files_check()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Private location", result.stderr)
+
+    def test_other_private_location_prefixes_are_rejected(self):
+        for prefix in ("/" + "home/someone/", "/" + "workspace/project/", "/" + "cursor/stores/"):
+            with self.subTest(prefix=prefix):
+                self.add(PIPELINE + "notes.md", "source: " + prefix + "clip\n")
+                result = self.files_check()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Private location", result.stderr)
+                self.git("rm", "-q", "-f", "--cached", "--", PIPELINE + "notes.md")
+                (self.repo / (PIPELINE + "notes.md")).unlink()
 
     def test_gitignore_exceptions_are_limited_to_pipeline(self):
         for name in (PIPELINE + "examples/demo.json", PIPELINE + "package.json", PIPELINE + "package-lock.json"):

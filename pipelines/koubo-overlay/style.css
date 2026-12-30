@@ -1,6 +1,5 @@
 
 @font-face{font-family:MiSans;src:url("__MISANS_HEAVY__");font-weight:900}
-@font-face{font-family:MiSans;src:url("__MISANS_BOLD__");font-weight:700}
 @font-face{font-family:Geist;src:url("__GEIST__");font-weight:100 900}
 :root{--yellow:#FFE244;--lime:#B9EE5A;--white:#FFFFFF;--ink:#141A12;--red:#E42E24;--muted:#D5DAD3;}
 html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}

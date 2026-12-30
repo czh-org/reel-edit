@@ -68,7 +68,6 @@ def check_text(c: Dict[str, Any]) -> Dict[str, Any]:
             if num not in allowed:
                 errors.append("活动字段 %s 的数字 %s 不在已确认脚本中" % (field, num))
         if normalize(value) not in all_on:
-            # Price and unit are rendered as ¥259/5盒; still require the literal value.
             errors.append("活动字段 %s 未完整出现在花字中：%s" % (field, value))
 
     for i, text in enumerate(calls + ["".join(s["lines"]) for s in c["subtitles"]]):
