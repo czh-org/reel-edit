@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "name": "demo-口播",
+  "product": "示例产品",
+  "platform": "示例平台",
+  "speed": 1.15,
+  "audio": {
+    "source": "rough_cut.mp4",
+    "segments": [
+      [
+        0,
+        3
+      ],
+      [
+        5,
+        8
+      ]
+    ]
+  },
+  "offer": {
+    "daily": "99",
+    "promo": "79",
+    "unit": "2盒",
+    "activity_time": "2030/1/1 10:00 - 2030/1/7 23:59"
+  },
+  "confirmed_script": "这是示例产品。日常价99元/2盒，活动价79元/2盒。现在下单。活动时间：2030/1/1 10:00 - 2030/1/7 23:59",
+  "shots": [
+    {
+      "id": "open",
+      "type": "talking_head",
+      "start": 0,
+      "source": "rough_cut.mp4"
+    },
+    {
+      "id": "price",
+      "type": "price",
+      "start": 5,
+      "source": "product.mp4",
+      "in": 0
+    },
+    {
+      "id": "cta",
+      "type": "cta",
+      "start": 6.5,
+      "source": "rough_cut.mp4"
+    }
+  ],
+  "callouts": [
+    {
+      "shot": "open",
+      "elements": [
+        {
+          "type": "h1",
+          "text": "这是示例产品"
+        }
+      ]
+    },
+    {
+      "shot": "price",
+      "elements": [
+        {
+          "type": "date"
+        },
+        {
+          "type": "struck"
+        },
+        {
+          "type": "chip",
+          "text": "活动价",
+          "color": "red"
+        },
+        {
+          "type": "hero"
+        }
+      ]
+    },
+    {
+      "shot": "cta",
+      "elements": [
+        {
+          "type": "chip",
+          "text": "现在下单",
+          "color": "red",
+          "size": 80,
+          "padding": "24px 32px",
+          "radius": 32
+        }
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0,
+      "end": 3,
+      "lines": [
+        "这是示例产品"
+      ]
+    },
+    {
+      "start": 5,
+      "end": 6.5,
+      "lines": [
+        "日常价99元2盒"
+      ]
+    },
+    {
+      "start": 6.5,
+      "end": 8,
+      "lines": [
+        "现在下单"
+      ]
+    }
+  ],
+  "checks": {
+    "excluded_sources": [],
+    "forbidden_audio": [
+      "其他平台"
+    ],
+    "forbidden_text": [
+      "其他平台"
+    ],
+    "required_offer_fields": [
+      "daily",
+      "promo",
+      "unit",
+      "activity_time"
+    ],
+    "script_rows": [
+      {
+        "script": "这是示例产品",
+        "subtitles": [
+          0
+        ],
+        "callouts": [
+          0
+        ]
+      },
+      {
+        "script": "日常价99元/2盒，活动价79元/2盒",
+        "subtitles": [
+          1
+        ],
+        "callouts": [
+          1
+        ],
+        "required": [
+          "¥99/2盒",
+          "¥79/2盒"
+        ]
+      },
+      {
+        "script": "现在下单",
+        "subtitles": [
+          2
+        ],
+        "callouts": [
+          2
+        ]
+      },
+      {
+        "script": "活动时间：2030/1/1 10:00 - 2030/1/7 23:59",
+        "subtitles": [],
+        "callouts": [
+          1
+        ]
+      }
+    ],
+    "blue_packaging": false
+  }
+}
