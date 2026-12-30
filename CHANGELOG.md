@@ -4,6 +4,13 @@ All notable changes are recorded here following [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Added
+
+- Add `docs/pitfalls.md` and link it from the task index, workflow and product-vo guide, covering vertical-crop QA, SKU exclusion, effective speech-rate checks, typography hierarchy, Text+ outline vs shadow parameters, non-destructive brightening and Resolve scripting constraints.
+- Document typography hierarchy, shadow-only emphasis and when to omit duplicate on-screen subtitles in the product-vo guide (refs #3, #4, #7).
+- Extend the pitfalls guide and pre-delivery checklist with voice-led picture cutting, stable caption slots inside a continuous shot, cumulative caption persistence, and Fusion Text+ whole-layer reveal so outline and shadow do not ghost when a line is hidden.
+- Add a script-to-screen fact check to the pitfalls guide and checklist: confirm every offer tier, multiplier, quantity, deadline and benefit has an on-screen landing instead of surviving only in the script notes.
+
 ## [0.1.1] - 2026-12-29
 
 First tagged snapshot after the untagged 0.1.0 development baseline. The Resolve assembly path has offline tests. Live writes and multi-cut production remain experimental.
