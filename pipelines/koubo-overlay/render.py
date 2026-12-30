@@ -17,12 +17,6 @@ def run(cmd: List[str]) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, check=True)
 
 
-def probe(path: Path) -> Dict[str, Any]:
-    return json.loads(subprocess.check_output(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,nb_frames,r_frame_rate",
-         "-of", "json", str(path)]))
-
-
 def frame_filter(s: Dict[str, Any]) -> str:
     z = float(s.get("zoom", 1))
     sw, sh = int(round(W * z / 2)) * 2, int(round(H * z / 2)) * 2
@@ -52,7 +46,7 @@ def build_base(c: Dict[str, Any], root: Path, work: Path) -> Path:
         out = segdir / ("%03d.mp4" % count)
         n = b - a
         vf = ("%s,setpts=%.8f*(PTS-STARTPTS),fps=%d,setsar=1,%s,format=yuv420p,"
-              "trim=end_frame=%d,setpts=N/(30*TB)") % (frame_filter(s), factor, FPS, GRADE, n)
+              "trim=end_frame=%d,setpts=N/(%d*TB)") % (frame_filter(s), factor, FPS, GRADE, n, FPS)
         run(["ffmpeg", "-y", "-v", "error", "-ss", "%.4f" % max(0, src_in), "-i", str(src),
              "-map", "0:v:0", "-an", "-vf", vf, "-frames:v", str(n), "-map_metadata", "-1", "-r", str(FPS), "-c:v", "libx264", "-preset", "fast", "-crf", "14", str(out)])
         actual = video_frames(out)

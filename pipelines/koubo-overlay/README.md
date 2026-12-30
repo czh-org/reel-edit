@@ -28,7 +28,6 @@ npm ci                                 # 安装 package-lock.json 固定的 pupp
 把以下字体放进同一个目录，再用下文的 `KOUBO_FONT_DIR` 指定该目录：
 
 - `MiSans-Heavy.ttf`
-- `MiSans-Bold.ttf`
 - `Geist-VariableFont_wght.ttf`
 
 ## 运行新产品

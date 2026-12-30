@@ -10,7 +10,7 @@ from typing import Any, Dict, List
 import numpy as np
 from PIL import Image, ImageDraw
 
-from config import FPS, H, W, read_json, require, write_json
+from config import FPS, read_json, require, write_json
 from render import output_name
 from script_check import check_transcript, write_report
 
@@ -24,7 +24,11 @@ def loudness(video: Path) -> Dict[str, float]:
 
 
 def transcribe(video: Path, model_name: str) -> str:
-    from faster_whisper import WhisperModel
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        raise ValueError("未安装 faster-whisper，无法重新转写成片。请运行 python -m pip install -r requirements-asr.txt，"
+                         "或使用 --skip-asr 跳过转写（质检结果会标记为 incomplete）")
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(video), "-vn",
                                    "-ac", "1", "-ar", "16000", "-f", "f32le", "-"])
     audio = np.frombuffer(raw, np.float32)
